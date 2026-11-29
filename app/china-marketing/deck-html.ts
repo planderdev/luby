@@ -17,15 +17,17 @@ export const DECK_HTML = `<!doctype html>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-@font-face { font-family: Pretendard; src: url("/china-marketing/fonts/PretendardVariable.woff2") format("woff2-variations"); font-weight: 45 920; font-display: swap; }
 
 /* ── 뷰어: 가로 화면은 한 장씩, 세로 화면은 이어서 ── */
 * { margin: 0; }
-html { --s: 0.5; background: #050505; }
-body { font: 32px/1.2 Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #fff; }
+html { --s: 0.5; background: #0A0A0B; }
+body { font: 32px/1.2 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: #fff; }
 h1 { font-size: 96px; font-weight: 600; }
 h2 { font-size: 64px; font-weight: 600; }
 h3 { font-size: 44px; font-weight: 600; }
@@ -33,7 +35,7 @@ p, li, h1, h2, h3 { overflow-wrap: break-word; word-break: keep-all; }
 .frame { position: relative; overflow: hidden; width: calc(1920px * var(--s)); height: calc(1080px * var(--s)); }
 .frame[hidden] { display: none; }
 .frame > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative; isolation: isolate; transform: scale(var(--s)); transform-origin: 0 0; }
-.tel { color: inherit; text-decoration: none; }
+.tel { text-decoration: none; }
 
 html[data-mode="deck"], html[data-mode="deck"] body { height: 100%; overflow: hidden; }
 html[data-mode="deck"] body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -43,7 +45,7 @@ html[data-mode="scroll"] main { display: flex; flex-direction: column; gap: 6px;
 html[data-mode="scroll"] .hint { display: block; }
 html[data-mode="scroll"] .bar { display: none; }
 
-.bar { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; box-sizing: border-box; border-top: 1px solid #2A2A32; background: #050505; font-size: 14px; line-height: 1; color: #9E9EA8; }
+.bar { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; box-sizing: border-box; border-top: 1px solid #2A2A2C; background: #0A0A0B; font-size: 14px; line-height: 1; color: #9E9EA8; }
 .bar-title { flex: 1; min-width: 0; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-count { min-width: 64px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; }
 .bar button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; background: none; color: #9E9EA8; cursor: pointer; }
@@ -62,663 +64,956 @@ html[data-mode="scroll"] .bar { display: none; }
   .bar, .hint { display: none !important; }
 }
 
-/* ── 슬라이드: Luby IR 디자인 시스템 토큰 ── */
+/* ── 슬라이드: 피그마 슬라이드 시안(2027 단가표)의 디자인 값 ── */
 section {
-  --slide: #FFFFFF;
-  --inset: #F3F0F5;
-  --surface: #FFFFFF;
-  --ink: #151217;
-  --ink-muted: #6B6472;
-  --on-ink: #FFFFFF;
-  --hairline: #EBE6EF;
-  --pink: #E30080;
-  --on-pink: #FFFFFF;
-  --pink-text: #BC006F;
-  --pink-soft: #FFE5F4;
-  background: var(--slide);
+  --bg: #0A0A0B;
+  --card: #151517;
+  --line: #2A2A2C;
+  --line-soft: #1F1F22;
+  --ink: #FFFFFF;
+  --ink-2: #E4E4E8;
+  --ink-3: #C7C7CC;
+  --muted: #9A9AA0;
+  --dim: #5A5A60;
+  --pink: #EC4899;
+  --pink-bg: #24101B;
+  --pink-line: #7E2954;
+  --chip-bg: #1E1E20;
+  background: var(--bg);
   color: var(--ink);
-  font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  padding: 112px 128px 160px;
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  padding: 137px 96px 139px;
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 36px;
 }
 
-section.dark {
-  --slide: #050505;
-  --inset: #111113;
-  --surface: #111113;
-  --ink: #FFFFFF;
-  --ink-muted: #9E9EA8;
-  --on-ink: #151217;
-  --hairline: #2A2A32;
-  --pink-text: #FF8ED5;
-  --pink-soft: #4A001F;
-}
+/* 윗줄(문서 이름)과 아랫줄(각주·쪽번호) */
+.strap-dot { position: absolute; left: 96px; top: 76px; width: 9px; height: 9px; border-radius: 5px; background: var(--pink); }
+.strap { position: absolute; left: 119px; top: 69px; width: 900px; font-size: 19px; line-height: 22px; letter-spacing: 0.38px; color: var(--muted); }
+.w { color: var(--ink); }
+.foot-line { position: absolute; left: 96px; top: 976px; width: 1728px; height: 2px; background: var(--line); }
+.foot { position: absolute; left: 96px; top: 998px; width: 1400px; font-size: 18px; line-height: 22px; color: var(--muted); }
+.pg { position: absolute; right: 96px; top: 998px; width: 120px; text-align: right; font-size: 18px; line-height: 22px; color: var(--muted); }
 
-/* 머리: 아이브로 + 주장 문장 제목 */
-.head { display: flex; flex-direction: column; gap: 16px; }
-.eyebrow { font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: 2px; color: var(--pink-text); }
-.dot { color: var(--pink); }
-.title { font-size: 48px; line-height: 1.25; font-weight: 700; letter-spacing: -1px; color: var(--ink); }
-.display { font-size: 112px; line-height: 1.12; font-weight: 800; letter-spacing: -3px; color: var(--ink); }
+/* 머리: 분홍 번호 + 제목, 오른쪽에 한 줄 설명 */
+.head { display: flex; justify-content: space-between; align-items: flex-end; }
+.head-l { display: flex; flex-direction: column; gap: 15px; }
+.kicker { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: 0.8px; color: var(--pink); }
+.title { font-size: 60px; line-height: 69px; font-weight: 700; letter-spacing: -1.8px; color: var(--ink); }
+.lead { width: 780px; text-align: right; font-size: 23px; line-height: 35px; color: var(--ink-3); }
+.hero { font-size: 114px; line-height: 126px; font-weight: 900; letter-spacing: -5.7px; color: var(--ink); }
 
-/* 글자 단계 */
-.h3 { font-size: 36px; line-height: 1.3; font-weight: 700; letter-spacing: -0.4px; color: var(--ink); }
-.body { font-size: 28px; line-height: 1.55; color: var(--ink); }
-.lead { font-size: 28px; line-height: 1.55; color: var(--ink-muted); }
-.label { font-size: 24px; line-height: 1.35; font-weight: 600; color: var(--ink-muted); }
-.note { font-size: 24px; line-height: 1.5; color: var(--ink-muted); }
-.figure { font-size: 72px; line-height: 1.05; font-weight: 800; letter-spacing: -1.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.price { font-size: 48px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.step { font-size: 48px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; color: var(--pink); font-variant-numeric: tabular-nums; }
+/* 글자 */
+.klabel { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: 1.2px; color: var(--pink); }
+.ct { font-size: 32px; line-height: 43px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
+.body { font-size: 22px; line-height: 33px; color: var(--ink-3); }
+.li { font-size: 22px; line-height: 33px; color: var(--ink-3); }
+.small { font-size: 19px; line-height: 23px; color: var(--muted); }
+.strong { font-size: 30px; line-height: 39px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
+.dim { color: var(--dim); }
 .pk { color: var(--pink); }
-.pkt { color: var(--pink-text); }
-.white { color: #FFFFFF; }
-.mut { color: var(--ink-muted); }
 
 /* 배치 */
-.row { display: flex; gap: 32px; }
-.stack { display: flex; flex-direction: column; gap: 32px; }
-.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
-.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
-.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 32px; }
-.grow { flex: 1; }
+.stack { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.cols { flex: 1; display: flex; gap: 24px; }
+.g2 { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.list { display: flex; flex-direction: column; gap: 10px; }
 .push { margin-top: auto; }
+.grow { flex: 1; }
 
-/* 면: 회색은 들어간 것, 옅은 핑크는 루비AI 쪽, 핑크는 루비AI의 답 하나 */
-.tile { flex: 1; display: flex; flex-direction: column; gap: 12px; background: var(--inset); border-radius: 24px; padding: 40px 40px 36px; }
-.soft { background: var(--pink-soft); }
-.hot { background: var(--pink); }
-.panel { display: flex; flex-direction: column; gap: 20px; background: var(--inset); border-radius: 24px; padding: 32px; }
-.card { display: flex; background: var(--surface); border: 2px solid var(--hairline); border-radius: 24px; padding: 40px; box-shadow: 0 1px 2px rgba(21, 18, 23, 0.04), 0 10px 28px -16px rgba(21, 18, 23, 0.12); }
-.cmp { flex: 1; display: flex; gap: 40px; align-items: center; padding: 40px 48px; background: var(--inset); border-radius: 40px; }
-.ico { align-self: flex-start; width: 48px; height: 48px; color: var(--pink-text); }
-.shot { border-radius: 16px; object-fit: contain; }
-.logo { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; }
+/* 카드 */
+.card { flex: 1; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--line); border-radius: 27px; padding: 37px; }
+.card-pk { background: var(--pink-bg); border: 2px solid var(--pink-line); }
+.hr { height: 2px; background: var(--line); }
+.hr-soft { height: 2px; background: var(--line-soft); }
+.hr-pk { height: 2px; background: var(--pink-line); }
+.ico { align-self: flex-start; width: 40px; height: 40px; color: var(--pink); }
+.plus { align-self: center; width: 51px; text-align: center; font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 33px; line-height: 39px; font-weight: 300; color: var(--dim); }
+.bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; }
+
+/* 가격: 숫자는 Inter, '원'은 작게 */
+.pr { display: flex; justify-content: flex-end; align-items: baseline; gap: 5px; }
+.num { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 42px; line-height: 51px; font-weight: 700; letter-spacing: -0.84px; color: var(--ink); }
+.won { font-size: 22px; line-height: 51px; font-weight: 500; color: var(--ink-3); }
+.num-xl { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 51px; line-height: 63px; font-weight: 800; letter-spacing: -1px; color: var(--ink); }
+.won-xl { font-size: 25px; line-height: 63px; font-weight: 500; color: var(--ink-3); }
+.nego { text-align: right; font-size: 30px; line-height: 51px; font-weight: 700; color: var(--pink); }
+
+/* 분홍 띠(합계·결론) */
+.total { display: flex; justify-content: space-between; align-items: center; height: 112px; padding: 0 40px; background: var(--pink-bg); border: 2px solid var(--pink-line); border-radius: 24px; }
+.total-l { display: flex; align-items: baseline; gap: 18px; }
+.tl { font-size: 25px; line-height: 37px; font-weight: 700; color: var(--ink); }
+.tn { font-size: 23px; line-height: 37px; color: var(--ink-3); }
 
 /* 칩 */
-.chip { align-self: flex-start; padding: 10px 24px; border-radius: 999px; font-size: 24px; line-height: 32px; font-weight: 600; background: var(--ink); color: var(--on-ink); }
-.chip-soft { align-self: flex-start; padding: 10px 24px; border-radius: 999px; font-size: 24px; line-height: 32px; font-weight: 600; background: var(--surface); color: var(--pink-text); }
-.chip-line { align-self: flex-start; padding: 8px 22px; border-radius: 999px; font-size: 24px; line-height: 32px; font-weight: 600; border: 2px solid var(--hairline); color: var(--ink); }
+.chip { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--pink-bg); border: 2px solid var(--pink-line); font-size: 18px; line-height: 25px; font-weight: 700; color: var(--pink); }
+.chip-n { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--chip-bg); border: 2px solid var(--line); font-size: 18px; line-height: 25px; font-weight: 700; color: var(--ink-3); }
+.chips { display: flex; gap: 12px; }
 
-/* 줄 목록(비교 행) */
-.line { font-size: 28px; line-height: 1.5; padding: 22px 0; border-top: 3px solid var(--slide); color: var(--ink); }
-.rule { font-size: 28px; line-height: 1.5; padding: 22px 0; border-top: 2px solid var(--hairline); color: var(--ink); }
-.items { font-size: 24px; line-height: 1.5; color: var(--ink-muted); padding-left: 28px; }
+/* 가로줄 표(상품 · 구성 · 가격) */
+.rows { display: flex; flex-direction: column; }
+.r { display: grid; grid-template-columns: 492px 1fr 345px; align-items: center; height: 130px; padding: 0 9px; border-top: 2px solid var(--line); }
+.rn { display: flex; flex-direction: column; gap: 9px; }
+.rd { font-size: 22px; line-height: 34px; color: var(--ink-3); }
 
-/* 요금표 */
-.ptable { display: flex; flex-direction: column; }
-.phead { display: grid; grid-template-columns: 400px 330px 1fr 230px; gap: 0 32px; align-items: center; padding: 20px 24px; background: var(--ink); border-radius: 16px; }
-.pth { font-size: 24px; line-height: 1.4; font-weight: 700; color: var(--on-ink); }
-.prow { display: grid; grid-template-columns: 400px 330px 1fr 230px; gap: 0 32px; align-items: center; padding: 18px 24px; border-bottom: 2px solid var(--hairline); }
-.pname { font-size: 28px; line-height: 1.4; font-weight: 700; color: var(--ink); }
-.pcond { font-size: 24px; line-height: 1.4; font-weight: 600; color: var(--ink); }
-.pdesc { font-size: 24px; line-height: 1.4; color: var(--ink-muted); }
-.pprice { font-size: 36px; line-height: 1.3; font-weight: 800; letter-spacing: -0.5px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-.right { text-align: right; }
+/* 카드 안 두 칸 줄(이름 · 값) */
+.kv { display: flex; justify-content: space-between; align-items: center; padding: 19px 0; border-top: 2px solid var(--line-soft); }
+.v { font-size: 24px; line-height: 33px; font-weight: 700; color: var(--ink); }
+.pl { display: flex; justify-content: space-between; align-items: center; height: 109px; border-bottom: 2px solid var(--line-soft); }
+.pl-l { display: flex; flex-direction: column; gap: 3px; }
+.pn { font-size: 22px; line-height: 30px; color: var(--ink-2); }
+.ps { font-size: 18px; line-height: 25px; color: var(--muted); }
+.pp { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 25px; line-height: 32px; font-weight: 700; letter-spacing: -0.25px; color: var(--ink); }
+.pp-xl { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 31px; line-height: 39px; font-weight: 700; letter-spacing: -0.3px; color: var(--pink); }
 
-/* 결론 줄 */
-.takeaway { padding-top: 24px; border-top: 3px solid var(--ink); font-size: 36px; line-height: 1.35; font-weight: 700; color: var(--ink); }
+/* 사실 줄(왼쪽 목록) */
+.fact { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 163px; border-top: 2px solid var(--line); }
 
-/* 푸터 줄: 출처와 쪽번호만 */
-.foot-src { position: absolute; left: 128px; bottom: 64px; width: 1400px; font-size: 24px; line-height: 1.4; color: var(--ink-muted); }
-.foot-pg { position: absolute; right: 128px; bottom: 64px; width: 96px; text-align: right; font-size: 24px; line-height: 1.4; font-weight: 600; color: var(--ink-muted); }
+/* 이미지 */
+.phones { display: flex; gap: 18px; }
+.phone { width: 247px; height: 470px; border-radius: 16px; object-fit: cover; }
+.shot { border-radius: 16px; object-fit: contain; }
+.logo { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; }
+.paper { flex: 1; display: flex; justify-content: center; align-items: center; background: #FFFFFF; border-radius: 27px; }
 
-/* 표지·클로징 */
-.cover-glow { position: absolute; left: 1140px; top: 40px; width: 760px; height: 760px; border-radius: 380px; background: radial-gradient(circle, rgba(255, 42, 167, 0.32), rgba(255, 42, 167, 0)); }
-.cover-eyebrow { position: absolute; left: 128px; top: 112px; width: 700px; font-size: 24px; line-height: 1.5; font-weight: 800; letter-spacing: 2px; color: #FFFFFF; }
-.cover-sub { position: absolute; left: 128px; top: 810px; width: 980px; font-size: 28px; line-height: 1.55; color: #9E9EA8; }
-.cover-meta { position: absolute; right: 128px; bottom: 64px; width: 700px; text-align: right; font-size: 24px; line-height: 1.6; color: #9E9EA8; }
+/* 표지형 슬라이드(표지 · 요금 간지 · 마무리) */
+.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.year { position: absolute; left: 936px; top: 658px; width: 887px; height: 288px; }
+.cover-title { position: absolute; left: 145px; top: 651px; width: 780px; }
+.cover-line { position: absolute; left: 108px; top: 960px; width: 1704px; height: 2px; background: var(--line); }
+.cover-l { position: absolute; left: 108px; top: 1003px; width: 1200px; font-size: 19px; line-height: 23px; color: var(--muted); }
+.cover-r { position: absolute; right: 84px; top: 1003px; width: 400px; text-align: right; font-size: 19px; line-height: 23px; color: var(--muted); }
+.tel { color: var(--ink); }
 </style>
 </head>
 <body>
 <p class="hint">루비AI 중국마케팅 서비스 소개서 2027 · 화면을 가로로 돌리면 한 장씩 크게 볼 수 있습니다.</p>
 <main id="deck" aria-label="루비AI 중국마케팅 서비스 소개서 2027">
 <div class="frame" data-n="1">
-<section id="cover" class="dark">
-<div class="cover-glow"></div>
-<img decoding="async" src="/china-marketing/world-dots-dark.png" alt="" style="position:absolute;left:-922px;top:10px;width:2600px;height:1326px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="중국" style="position:absolute;left:1430px;top:329px;width:60px;height:68px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="한국" style="position:absolute;left:1518px;top:325px;width:84px;height:95px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="중국" style="position:absolute;left:1480px;top:414px;width:60px;height:68px;object-fit:contain">
-<p class="cover-eyebrow">SERVICE GUIDE<br>2027</p>
-<img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:128px;top:404px;width:236px;height:75px;object-fit:contain">
-<h1 class="display" style="position:absolute;left:128px;top:519px;width:1300px">중국 손님이 찾아오는<br><span class="pk">매장을 만듭니다</span></h1>
-<p class="cover-sub">샤오홍슈 체험단부터 따중디엔핑 매장 운영까지, 루비AI 중국마케팅이 대행 없이 직접 실행합니다.</p>
-<p class="cover-meta"><b class="white">주식회사 플랜더</b><br>luby.im · www.plander.io</p>
+<section id="cover">
+<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-cover" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-cover)"/></svg>
+<img decoding="async" class="year" src="/china-marketing/year-2027.svg" alt="">
+<img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
+<h1 class="hero cover-title">중국마케팅<br>서비스 소개서</h1>
+<div class="cover-line"></div>
+<p class="cover-l">샤오홍슈 체험단부터 따중디엔핑 매장 운영까지, 대행 없이 직접 실행합니다.</p>
+<p class="cover-r">(주) 플랜더</p>
 </section>
 </div>
 <div class="frame" data-n="2" hidden>
-<section id="direct" class="dark" style="justify-content:center;gap:48px">
-<p class="eyebrow"><span class="dot">●</span> WHO WE ARE</p>
-<h1 class="display">대행·대대행 없이<br><span class="pk">직접 실행합니다</span></h1>
-<p class="lead" style="width:1200px">제주에 있는 IT·디자인·마케팅 에이전시 (주)플랜더가 한국 직원과 중국 현지 직원을 직접 고용해 운영하는 중국마케팅 실행사입니다.</p>
-<div class="row" style="gap:12px">
-<p class="chip-line">제주 본사</p>
-<p class="chip-line">중국 현지 직원 직접 고용</p>
-<p class="chip-line">IT·디자인·마케팅 한 팀</p>
+<section id="direct" style="justify-content:flex-end;gap:30px;padding-bottom:172px">
+<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-direct" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-direct)"/></svg>
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<p class="kicker">01 소개</p>
+<h1 class="hero">대행·대대행 없이<br>직접 실행합니다</h1>
+<p class="lead" style="width:1180px;text-align:left">제주에 있는 IT·디자인·마케팅 에이전시 (주)플랜더가 한국 직원과 중국 현지 직원을 직접 고용해 운영하는 중국마케팅 실행사입니다.</p>
+<div class="chips">
+<p class="chip-n">제주 본사</p>
+<p class="chip-n">중국 현지 직원 직접 고용</p>
+<p class="chip-n">IT·디자인·마케팅 한 팀</p>
 </div>
-<p class="foot-pg">02</p>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">02</p>
 </section>
 </div>
 <div class="frame" data-n="3" hidden>
 <section id="worries">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> WHY NOW</p>
-<h2 class="title">이런 고민이 있다면 <span class="pk">중국마케팅을 시작할 때</span>입니다</h2>
+<div class="head-l">
+<p class="kicker">02 고민</p>
+<h2 class="title">이런 고민이 있다면</h2>
 </div>
-<div class="grid2 grow">
-<div class="tile">
-<p class="label pkt">실행 인력</p>
-<h3 class="h3">전문가를 고용하긴 어렵고, 중국마케팅은 해보고 싶어요</h3>
+<p class="lead">중국마케팅을 시작할 때입니다.</p>
 </div>
-<div class="tile">
-<p class="label pkt">인플루언서</p>
-<h3 class="h3">우리 브랜드와 맞는 인플루언서를 매칭하고 싶어요</h3>
+<div class="stack">
+<div class="g2">
+<div class="card">
+<p class="klabel">실행 인력</p>
+<h3 class="ct" style="margin-top:15px">전문가를 고용하긴 어렵고, 중국마케팅은 해보고 싶어요</h3>
 </div>
-<div class="tile">
-<p class="label pkt">매장 방문</p>
-<h3 class="h3">중국 관광객이 우리 매장에 방문하면 좋겠어요</h3>
+<div class="card">
+<p class="klabel">인플루언서</p>
+<h3 class="ct" style="margin-top:15px">우리 브랜드와 맞는 인플루언서를 매칭하고 싶어요</h3>
 </div>
-<div class="tile">
-<p class="label pkt">시장 이해</p>
-<h3 class="h3">중화권 시장에 대한 이해가 전혀 없어요</h3>
+<div class="card">
+<p class="klabel">매장 방문</p>
+<h3 class="ct" style="margin-top:15px">중국 관광객이 우리 매장에 방문하면 좋겠어요</h3>
+</div>
+<div class="card">
+<p class="klabel">시장 이해</p>
+<h3 class="ct" style="margin-top:15px">중화권 시장에 대한 이해가 전혀 없어요</h3>
 </div>
 </div>
-<p class="takeaway">인력·인플루언서·현지 채널을 <span class="pk">루비AI가 한 번에 맡습니다</span></p>
-<p class="foot-pg">03</p>
+<div class="total">
+<div class="total-l">
+<p class="tl">루비AI가 한 번에 맡습니다</p>
+<p class="tn">실행 인력, 인플루언서 매칭, 현지 채널 운영</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">03</p>
 </section>
 </div>
 <div class="frame" data-n="4" hidden>
-<section id="platforms" style="gap:48px">
+<section id="platforms">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> CHANNEL</p>
-<h2 class="title">중국 손님은 <span class="pk">중국 플랫폼</span>에서 매장을 찾습니다</h2>
+<div class="head-l">
+<p class="kicker">03 채널</p>
+<h2 class="title">중국 손님이 쓰는 플랫폼</h2>
 </div>
-<p class="lead">중국에서는 인스타그램·페이스북 같은 글로벌 SNS 사용이 제한되어, 자체 플랫폼의 영향력이 큽니다.</p>
-<div class="row grow">
-<div class="tile">
-<div class="row" style="gap:24px;align-items:center">
+<p class="lead">중국에서는 글로벌 SNS 사용이 제한되어,<br>자체 플랫폼의 영향력이 큽니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card">
+<p class="klabel">한국의 카카오톡</p>
+<div style="display:flex;gap:24px;align-items:center;margin-top:20px">
 <img decoding="async" class="logo" src="/china-marketing/logo-wechat.png" alt="위챗 로고">
-<div style="display:flex;flex-direction:column;gap:4px">
-<h3 class="h3">위챗 <span class="mut">微信</span></h3>
-<p class="label">한국의 카카오톡</p>
+<h3 class="ct">위챗 <span class="dim">微信</span></h3>
+</div>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;중국 스마트폰 사용자 대부분이 쓰는 메신저</p>
 </div>
 </div>
-<p class="body" style="margin-top:12px">중국 스마트폰 사용자 대부분이 쓰는 메신저입니다.</p>
-</div>
-<div class="tile soft">
-<div class="row" style="gap:24px;align-items:center">
+<div class="card">
+<p class="klabel">한국의 인스타그램</p>
+<div style="display:flex;gap:24px;align-items:center;margin-top:20px">
 <img decoding="async" class="logo" src="/china-marketing/logo-xiaohongshu.png" alt="샤오홍슈 로고">
-<div style="display:flex;flex-direction:column;gap:4px">
-<h3 class="h3">샤오홍슈 <span class="mut">小红书</span></h3>
-<p class="label">한국의 인스타그램</p>
+<h3 class="ct">샤오홍슈 <span class="dim">小红书</span></h3>
 </div>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;젊은 층이 일상과 여행을 기록하는 SNS</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;유행과 입소문이 시작되는 곳</p>
 </div>
-<p class="body" style="margin-top:12px">젊은 층이 일상과 여행을 기록하고, 유행이 시작되는 SNS입니다.</p>
-<p class="chip-soft push">루비AI 운영 채널</p>
+<p class="chip push">루비AI 운영 채널</p>
 </div>
-<div class="tile soft">
-<div class="row" style="gap:24px;align-items:center">
+<div class="card">
+<p class="klabel">한국의 카카오맵·네이버지도</p>
+<div style="display:flex;gap:24px;align-items:center;margin-top:20px">
 <img decoding="async" class="logo" src="/china-marketing/logo-dianping.png" alt="따중디엔핑 로고">
-<div style="display:flex;flex-direction:column;gap:4px">
-<h3 class="h3">따중디엔핑 <span class="mut">大众点评</span></h3>
-<p class="label">한국의 카카오맵·네이버지도</p>
+<h3 class="ct">따중디엔핑 <span class="dim">大众点评</span></h3>
+</div>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;구글맵을 쓰기 어려운 중국 손님이 사용</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장과 리뷰를 찾는 지도·리뷰 앱</p>
+</div>
+<p class="chip push">루비AI 운영 채널</p>
 </div>
 </div>
-<p class="body" style="margin-top:12px">구글맵을 쓰기 어려운 중국 손님이 매장과 리뷰를 찾는 지도·리뷰 앱입니다.</p>
-<p class="chip-soft push">루비AI 운영 채널</p>
+<div class="total">
+<div class="total-l">
+<p class="tl">루비AI 운영 채널</p>
+<p class="tn">샤오홍슈로 알리고, 따중디엔핑으로 방문을 굳힙니다</p>
 </div>
 </div>
-<p class="foot-pg">04</p>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">04</p>
 </section>
 </div>
 <div class="frame" data-n="5" hidden>
 <section id="flow">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> SERVICE</p>
-<h2 class="title">샤오홍슈로 알리고, <span class="pk">따중디엔핑으로 방문을 굳힙니다</span></h2>
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">서비스 한눈에 보기</h2>
 </div>
-<div class="row grow">
-<div class="tile">
-<p class="step">01</p>
-<h3 class="h3 push">알립니다</h3>
-<p class="label pkt">샤오홍슈 체험단</p>
-<p class="body">인플루언서 10팀 이상이 매장을 방문해 사진과 영상을 올립니다.</p>
+<p class="lead">샤오홍슈로 알리고,<br>따중디엔핑으로 방문을 굳힙니다.</p>
 </div>
-<div class="tile">
-<p class="step">02</p>
-<h3 class="h3 push">믿게 합니다</h3>
-<p class="label pkt">샤오홍슈 공식계정 관리</p>
-<p class="body">공식계정(블루 V)을 등록하고 주 1~2회 콘텐츠를 올립니다.</p>
+<div class="stack">
+<div style="flex:1;display:flex">
+<div class="card">
+<p class="klabel">01</p>
+<h3 class="ct" style="margin-top:15px">샤오홍슈 체험단</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;인플루언서 10팀 이상 매장 방문</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;사진과 영상 업로드</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;해시태그로 검색 노출</p>
 </div>
-<div class="tile">
-<p class="step">03</p>
-<h3 class="h3 push">방문하게 합니다</h3>
-<p class="label pkt">따중디엔핑 매장 개통과 활성화</p>
-<p class="body">매장 페이지를 꾸미고 쿠폰·리뷰·노출 순위를 관리합니다.</p>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">역할</p>
+<p class="strong">알립니다</p>
 </div>
 </div>
-<p class="takeaway">이 세 가지를 한 번에 묶은 상품이 <span class="pk">올인원 서비스</span>입니다</p>
-<p class="foot-pg">05</p>
+<p class="plus">+</p>
+<div class="card">
+<p class="klabel">02</p>
+<h3 class="ct" style="margin-top:15px">샤오홍슈 공식계정 관리</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;공식계정(블루 V) 등록</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 직접 방문 촬영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;주 1회부터 2회까지 업로드</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">역할</p>
+<p class="strong">믿게 합니다</p>
+</div>
+</div>
+<p class="plus">+</p>
+<div class="card">
+<p class="klabel">03</p>
+<h3 class="ct" style="margin-top:15px">따중디엔핑 매장 개통과 활성화</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 꾸미기</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;쿠폰(단체구매)</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;리뷰와 가게 노출 순위 관리</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">역할</p>
+<p class="strong">방문하게 합니다</p>
+</div>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">올인원 서비스</p>
+<p class="tn">이 세 가지를 한 번에 묶은 상품</p>
+</div>
+<div class="pr">
+<p class="num-xl">3,400,000</p>
+<p class="won-xl">원</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">모든 상품가격은 부가세 별도</p>
+<p class="pg">05</p>
 </section>
 </div>
 <div class="frame" data-n="6" hidden>
 <section id="xhs-review">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> XIAOHONGSHU · 체험단</p>
-<h2 class="title">인플루언서 10팀 이상이 <span class="pk">매장을 직접 방문해</span> 올립니다</h2>
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">샤오홍슈 체험단</h2>
 </div>
-<div class="row" style="gap:48px;align-items:flex-start">
+<p class="lead">인플루언서가 매장을 직접 방문해<br>사진과 영상을 올립니다.</p>
+</div>
+<div class="cols" style="gap:48px">
 <div style="width:560px;display:flex;flex-direction:column">
-<p class="rule" style="border-top:none;padding-top:0"><b>팔로워 1천부터 10만까지</b>의 인플루언서로 구성합니다</p>
-<p class="rule"><b>사진과 영상</b>을 함께 촬영해 올립니다</p>
-<p class="rule">매장·제품과 관련 높은 <b>해시태그</b>로 검색 노출을 늘립니다</p>
-<p class="rule">올인원 구성에는 <b>따중디엔핑 리뷰</b>까지 포함합니다</p>
+<div class="fact">
+<p class="strong">10팀 이상 방문</p>
+<p class="body">팔로워 1천부터 10만까지의 인플루언서로 구성합니다</p>
 </div>
-<div class="card grow" style="flex-direction:column;gap:20px;padding:32px">
-<img decoding="async" class="shot" src="/china-marketing/xhs-review.jpg" alt="샤오홍슈에 올라간 매장 방문 체험단 게시물 네 건" style="width:988px;height:399px">
-<p class="note">실제로 진행한 샤오홍슈 체험단 콘텐츠</p>
+<div class="fact">
+<p class="strong">사진과 영상 촬영</p>
+<p class="body">매장에서 직접 촬영해 샤오홍슈에 올립니다</p>
+</div>
+<div class="fact">
+<p class="strong">해시태그 검색 노출</p>
+<p class="body">매장·제품과 관련 높은 해시태그를 사용합니다</p>
+</div>
+<div class="fact">
+<p class="strong">따중디엔핑 리뷰</p>
+<p class="body">올인원 구성에는 리뷰까지 포함합니다</p>
+</div>
+<div class="hr"></div>
+</div>
+<div class="card">
+<div class="phones">
+<img decoding="async" class="phone" src="/china-marketing/xhs-review-1.jpg" alt="샤오홍슈 체험단 게시물: 술집 앞에서 찍은 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-review-2.jpg" alt="샤오홍슈 체험단 게시물: 고깃집 식사 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-review-3.jpg" alt="샤오홍슈 체험단 게시물: 고깃집 테이블 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-review-4.jpg" alt="샤오홍슈 체험단 게시물: 수중 체험 사진">
+</div>
+<p class="small push">실제로 진행한 샤오홍슈 체험단 콘텐츠</p>
 </div>
 </div>
-<p class="foot-pg">06</p>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">06</p>
 </section>
 </div>
 <div class="frame" data-n="7" hidden>
 <section id="xhs-tour">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> XIAOHONGSHU · 팸투어·왕홍투어</p>
-<h2 class="title">더 큰 확산이 필요하면 <span class="pk">팸투어와 왕홍투어</span>로 넓힙니다</h2>
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">팸투어와 왕홍투어</h2>
 </div>
-<div class="row" style="gap:48px;align-items:flex-start">
-<div class="stack" style="width:608px">
-<div class="tile" style="padding:32px;gap:8px">
-<h3 class="h3">팸투어(4인)</h3>
-<p class="label pkt">팔로워 1만 이상</p>
-<p class="body">체험단 1팀이 브이로그 방식으로 촬영해 4개 계정에 올립니다. 업체마다 20~30초 분량입니다.</p>
+<p class="lead">더 큰 확산이 필요할 때 선택합니다.</p>
 </div>
-<div class="tile" style="padding:32px;gap:8px">
-<h3 class="h3">왕홍투어</h3>
-<p class="label pkt">팔로워 20만 이상</p>
-<p class="body">왕홍 1팀이 단독으로 촬영합니다. 브이로그 방식 촬영도 선택할 수 있습니다.</p>
-</div>
-</div>
-<div class="card grow" style="flex-direction:column;gap:20px;padding:32px">
-<img decoding="async" class="shot" src="/china-marketing/xhs-content.jpg" alt="중국 인플루언서가 샤오홍슈에 올린 제주 방문 게시물 네 건" style="width:940px;height:393px">
-<p class="note">샤오홍슈에 올라간 실제 콘텐츠</p>
+<div class="cols" style="gap:48px">
+<div style="width:560px;display:flex;flex-direction:column;gap:24px">
+<div class="card" style="padding:32px 37px">
+<p class="klabel">팔로워 1만 이상</p>
+<h3 class="ct" style="margin-top:12px">팸투어(4인)</h3>
+<div class="list" style="margin-top:18px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 1팀, 브이로그 방식 촬영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;4개 계정에 업로드</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;업체마다 20초부터 30초까지 촬영</p>
 </div>
 </div>
-<p class="foot-pg">07</p>
+<div class="card" style="padding:32px 37px">
+<p class="klabel">팔로워 20만 이상</p>
+<h3 class="ct" style="margin-top:12px">왕홍투어</h3>
+<div class="list" style="margin-top:18px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;왕홍 1팀, 단독 촬영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;브이로그 방식 촬영 선택 가능</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;가격은 섭외 대상에 따라 협의</p>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="phones">
+<img decoding="async" class="phone" src="/china-marketing/xhs-content-1.jpg" alt="샤오홍슈 게시물: 제주에서 찍은 인생네컷 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-content-2.jpg" alt="샤오홍슈 게시물: 제주 거리에서 찍은 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-content-3.jpg" alt="샤오홍슈 게시물: 제주 공항 근처 풍경 사진">
+<img decoding="async" class="phone" src="/china-marketing/xhs-content-4.jpg" alt="샤오홍슈 게시물: 제주 식당 음식 사진">
+</div>
+<p class="small push">샤오홍슈에 올라간 실제 콘텐츠</p>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">07</p>
 </section>
 </div>
 <div class="frame" data-n="8" hidden>
 <section id="xhs-official">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> XIAOHONGSHU · 공식계정 관리</p>
-<h2 class="title">공식계정은 <span class="pk">등록부터 촬영·업로드·CS까지</span> 맡습니다</h2>
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">샤오홍슈 공식계정 관리</h2>
 </div>
-<div class="grid4 grow">
-<div class="tile">
+<p class="lead">등록부터 촬영·업로드·CS까지 맡습니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
-<h3 class="h3 push">블루 V 등록</h3>
-<p class="body">샤오홍슈 공식계정(블루 V)을 등록하고 계정을 관리합니다.</p>
+<h3 class="ct push">블루 V 등록</h3>
+<p class="body" style="margin-top:12px">샤오홍슈 공식계정(블루 V)을 등록하고 계정을 관리합니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-<h3 class="h3 push">방문 촬영</h3>
-<p class="body">담당자가 매장을 직접 방문해 촬영합니다.</p>
+<h3 class="ct push">방문 촬영</h3>
+<p class="body" style="margin-top:12px">담당자가 매장을 직접 방문해 촬영합니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
-<h3 class="h3 push">주 1~2회 업로드</h3>
-<p class="body">주 1회부터 2회까지 콘텐츠를 올립니다.</p>
+<h3 class="ct push">주 1~2회 업로드</h3>
+<p class="body" style="margin-top:12px">주 1회부터 2회까지 콘텐츠를 올립니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-<h3 class="h3 push">CS 운영</h3>
-<p class="body">계정으로 들어오는 중국 손님 문의에 응대합니다.</p>
+<h3 class="ct push">CS 운영</h3>
+<p class="body" style="margin-top:12px">계정으로 들어오는 중국 손님 문의에 응대합니다.</p>
 </div>
 </div>
-<p class="takeaway">체험단 콘텐츠를 본 손님이 <span class="pk">공식계정에서 매장을 확인합니다</span></p>
-<p class="foot-pg">08</p>
+<div class="total">
+<div class="total-l">
+<p class="tl">공식계정의 역할</p>
+<p class="tn">체험단 콘텐츠를 본 손님이 공식계정에서 매장을 확인합니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">08</p>
 </section>
 </div>
 <div class="frame" data-n="9" hidden>
 <section id="dianping">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> DIANPING · 매장 개통과 활성화</p>
-<h2 class="title">따중디엔핑 매장을 <span class="pk">‘인기 매장’으로 보이게</span> 만듭니다</h2>
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">따중디엔핑 매장 활성화</h2>
 </div>
-<div class="row">
-<div class="cmp">
+<p class="lead">같은 매장도 ‘인기 매장’으로 보이게 만듭니다.</p>
+</div>
+<div class="cols">
+<div class="card" style="flex-direction:row;align-items:center;gap:44px">
 <img decoding="async" class="shot" src="/china-marketing/dianping-before.jpg" alt="꾸미기 전 따중디엔핑 매장 페이지: 사진 한 장과 기본 정보만 있음" style="width:271px;height:520px">
 <div class="grow" style="display:flex;flex-direction:column">
-<h3 class="h3" style="padding-bottom:16px">매장 꾸미기 전</h3>
-<p class="line">홍보 영상 <b>없음</b></p>
-<p class="line">쿠폰 기능 <b>없음</b></p>
-<p class="line">상단 노출 <b>안 됨</b></p>
-<p class="line"><b>비인기 매장</b>으로 인식</p>
+<p class="klabel">BEFORE</p>
+<h3 class="ct" style="margin-top:15px;padding-bottom:22px">매장 꾸미기 전</h3>
+<div class="kv"><p class="body">홍보 영상</p><p class="v">없음</p></div>
+<div class="kv"><p class="body">쿠폰 기능</p><p class="v">없음</p></div>
+<div class="kv"><p class="body">상단 노출</p><p class="v">안 됨</p></div>
+<div class="kv"><p class="body">손님의 인식</p><p class="v">비인기 매장</p></div>
 </div>
 </div>
-<div class="cmp soft">
+<div class="card card-pk" style="flex-direction:row;align-items:center;gap:44px">
 <img decoding="async" class="shot" src="/china-marketing/dianping-after.jpg" alt="꾸민 뒤 따중디엔핑 매장 페이지: 홍보 영상과 단체구매 쿠폰이 보임" style="width:264px;height:520px">
 <div class="grow" style="display:flex;flex-direction:column">
-<h3 class="h3 pkt" style="padding-bottom:16px">매장 꾸미기 후</h3>
-<p class="line">홍보 영상 <b>등록</b></p>
-<p class="line">쿠폰(단체구매) <b>판매</b></p>
-<p class="line">상단 노출 <b>가능</b></p>
-<p class="line"><b>인기 매장</b>으로 인식</p>
+<p class="klabel">AFTER</p>
+<h3 class="ct" style="margin-top:15px;padding-bottom:22px">매장 꾸미기 후</h3>
+<div class="kv" style="border-top-color:#7E2954"><p class="body">홍보 영상</p><p class="v">등록</p></div>
+<div class="kv" style="border-top-color:#7E2954"><p class="body">쿠폰(단체구매)</p><p class="v">판매</p></div>
+<div class="kv" style="border-top-color:#7E2954"><p class="body">상단 노출</p><p class="v">가능</p></div>
+<div class="kv" style="border-top-color:#7E2954"><p class="body">손님의 인식</p><p class="v pk">인기 매장</p></div>
 </div>
 </div>
 </div>
-<p class="foot-src">화면은 따중디엔핑 매장 페이지 예시이며, 전·후는 서로 다른 매장입니다.</p>
-<p class="foot-pg">09</p>
+<div class="foot-line"></div>
+<p class="foot">화면은 따중디엔핑 매장 페이지 예시이며, 전·후는 서로 다른 매장입니다.</p>
+<p class="pg">09</p>
 </section>
 </div>
 <div class="frame" data-n="10" hidden>
 <section id="rank">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> RESULT</p>
-<h2 class="title">함께한 매장 5곳이 따중디엔핑 <span class="pk">카테고리 1등</span>을 유지하고 있습니다</h2>
+<div class="head-l">
+<p class="kicker">05 실적</p>
+<h2 class="title">따중디엔핑 카테고리 1등</h2>
 </div>
-<div class="grid5">
-<div class="tile" style="padding:24px;gap:4px">
-<img decoding="async" class="shot" src="/china-marketing/rank-1.jpg" alt="소곰 제주공항점 따중디엔핑 매장 페이지" style="align-self:center;width:206px;height:410px;margin-bottom:12px">
-<p class="label" style="color:#151217">소곰(제주공항점)</p>
-<p class="label pkt">공항맛집 1등</p>
+<p class="lead">함께한 매장 5곳이 카테고리 1등을 유지하고 있습니다.</p>
 </div>
-<div class="tile" style="padding:24px;gap:4px">
-<img decoding="async" class="shot" src="/china-marketing/rank-2.jpg" alt="육가대표 따중디엔핑 매장 페이지" style="align-self:center;width:206px;height:410px;margin-bottom:12px">
-<p class="label" style="color:#151217">육가대표</p>
-<p class="label pkt">한우고깃집 1등</p>
+<div class="cols" style="gap:20px">
+<div class="card" style="padding:28px">
+<img decoding="async" class="shot" src="/china-marketing/rank-1.jpg" alt="소곰 제주공항점 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
+<p class="v" style="margin-top:18px">소곰(제주공항점)</p>
+<p class="chip" style="margin-top:9px">공항맛집 1등</p>
 </div>
-<div class="tile" style="padding:24px;gap:4px">
-<img decoding="async" class="shot" src="/china-marketing/rank-3.jpg" alt="수일통닭 남녕점 따중디엔핑 매장 페이지" style="align-self:center;width:206px;height:410px;margin-bottom:12px">
-<p class="label" style="color:#151217">수일통닭 남녕점</p>
-<p class="label pkt">치킨맛집 1등</p>
+<div class="card" style="padding:28px">
+<img decoding="async" class="shot" src="/china-marketing/rank-2.jpg" alt="육가대표 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
+<p class="v" style="margin-top:18px">육가대표</p>
+<p class="chip" style="margin-top:9px">한우고깃집 1등</p>
 </div>
-<div class="tile" style="padding:24px;gap:4px">
-<img decoding="async" class="shot" src="/china-marketing/rank-4.jpg" alt="황금장어 황금한우 따중디엔핑 매장 페이지" style="align-self:center;width:206px;height:410px;margin-bottom:12px">
-<p class="label" style="color:#151217">황금장어 황금한우</p>
-<p class="label pkt">장어맛집 1등</p>
+<div class="card" style="padding:28px">
+<img decoding="async" class="shot" src="/china-marketing/rank-3.jpg" alt="수일통닭 남녕점 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
+<p class="v" style="margin-top:18px">수일통닭 남녕점</p>
+<p class="chip" style="margin-top:9px">치킨맛집 1등</p>
 </div>
-<div class="tile" style="padding:24px;gap:4px">
-<img decoding="async" class="shot" src="/china-marketing/rank-5.jpg" alt="성산을본갈치 따중디엔핑 매장 페이지" style="align-self:center;width:206px;height:410px;margin-bottom:12px">
-<p class="label" style="color:#151217">성산을본갈치</p>
-<p class="label pkt">갈치맛집 1등</p>
+<div class="card" style="padding:28px">
+<img decoding="async" class="shot" src="/china-marketing/rank-4.jpg" alt="황금장어 황금한우 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
+<p class="v" style="margin-top:18px">황금장어 황금한우</p>
+<p class="chip" style="margin-top:9px">장어맛집 1등</p>
+</div>
+<div class="card" style="padding:28px">
+<img decoding="async" class="shot" src="/china-marketing/rank-5.jpg" alt="성산을본갈치 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
+<p class="v" style="margin-top:18px">성산을본갈치</p>
+<p class="chip" style="margin-top:9px">갈치맛집 1등</p>
 </div>
 </div>
-<p class="foot-src">(주)플랜더 운영 실적 · 따중디엔핑 음식점 카테고리 기준</p>
-<p class="foot-pg">10</p>
+<div class="foot-line"></div>
+<p class="foot">(주)플랜더 운영 실적 · 따중디엔핑 음식점 카테고리 기준</p>
+<p class="pg">10</p>
 </section>
 </div>
 <div class="frame" data-n="11" hidden>
 <section id="team">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> WHY LUBY AI</p>
-<h2 class="title">번역·대행 업체를 거치지 않고 <span class="pk">직접 소통하고 직접 만듭니다</span></h2>
+<div class="head-l">
+<p class="kicker">06 일하는 방식</p>
+<h2 class="title">직접 소통하고 직접 만듭니다</h2>
 </div>
-<div class="grid2">
-<div class="tile">
+<p class="lead">번역·대행 업체를 거치지 않습니다.</p>
+</div>
+<div class="g2">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
-<h3 class="h3">중국마케팅 전담 매니저</h3>
-<p class="body">해외 유학·대기업 출신 매니저가 중국 현지와 직접 소통합니다.</p>
+<h3 class="ct push">중국마케팅 전담 매니저</h3>
+<p class="body" style="margin-top:12px">해외 유학·대기업 출신 매니저가 중국 현지와 직접 소통합니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-<h3 class="h3">중국 현지 MCN 제휴</h3>
-<p class="body">현지 MCN과 제휴해, 효과가 확인된 인플루언서 리스트로 진행합니다.</p>
+<h3 class="ct push">중국 현지 MCN 제휴</h3>
+<p class="body" style="margin-top:12px">현지 MCN과 제휴해, 효과가 확인된 인플루언서 리스트로 진행합니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-<h3 class="h3">실시간 일정 공유</h3>
-<p class="body">체험단 방문 일정을 실시간으로 공유하고, 이슈는 바로 보고합니다.</p>
+<h3 class="ct push">실시간 일정 공유</h3>
+<p class="body" style="margin-top:12px">체험단 방문 일정을 실시간으로 공유하고, 이슈는 바로 보고합니다.</p>
 </div>
-<div class="tile">
+<div class="card">
 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-<h3 class="h3">중국인 전용 홍보물 제작</h3>
-<p class="body">자체 브랜드디자인 팀이 메뉴판·이벤트 배너·온라인 콘텐츠를 만듭니다.</p>
+<h3 class="ct push">중국인 전용 홍보물 제작</h3>
+<p class="body" style="margin-top:12px">자체 브랜드디자인 팀이 메뉴판·이벤트 배너·온라인 콘텐츠를 만듭니다.</p>
 </div>
 </div>
-<p class="foot-pg">11</p>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">11</p>
 </section>
 </div>
 <div class="frame" data-n="12" hidden>
 <section id="clients">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> CLIENTS</p>
-<h2 class="title">식당부터 브랜드 매장까지 <span class="pk">함께하고 있습니다</span></h2>
+<div class="head-l">
+<p class="kicker">07 고객사</p>
+<h2 class="title">함께하는 고객사</h2>
 </div>
-<div class="card" style="justify-content:center;align-items:center;padding:36px">
-<img decoding="async" src="/china-marketing/clients.jpg" alt="고객사 로고 여덟 곳: 스노우피크, 소곰, 장미족발, 논다, 미쓰족발, 황금장어, 포토이즘, 금돈상회" style="width:1200px;height:511px;object-fit:contain">
+<p class="lead">식당부터 브랜드 매장까지 함께하고 있습니다.</p>
 </div>
-<p class="foot-src">로고는 각 고객사의 자산입니다.</p>
-<p class="foot-pg">12</p>
+<div class="paper">
+<img decoding="async" src="/china-marketing/clients.jpg" alt="고객사 로고 여덟 곳: 스노우피크, 소곰, 장미족발, 논다, 미쓰족발, 황금장어, 포토이즘, 금돈상회" style="width:1290px;height:550px;object-fit:contain">
+</div>
+<div class="foot-line"></div>
+<p class="foot">로고는 각 고객사의 자산입니다.</p>
+<p class="pg">12</p>
 </section>
 </div>
 <div class="frame" data-n="13" hidden>
-<section id="price" class="dark" style="justify-content:center;gap:48px">
-<p class="eyebrow"><span class="dot">●</span> PRICING 2027</p>
-<h1 class="display">2027<br><span class="pk">요금 안내</span></h1>
-<p class="lead" style="width:1200px">올인원 서비스, 샤오홍슈 상품, 따중디엔핑 매장 입점 순서로 안내합니다. 모든 상품가격은 부가세 별도입니다.</p>
-<p class="foot-pg">13</p>
+<section id="price">
+<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-price" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-price)"/></svg>
+<img decoding="async" class="year" src="/china-marketing/year-2027.svg" alt="">
+<h1 class="hero cover-title">중국마케팅<br>상품 가격 안내</h1>
+<div class="cover-line"></div>
+<p class="cover-l">모든 상품가격은 부가세 별도</p>
+<p class="cover-r">(주) 플랜더</p>
 </section>
 </div>
 <div class="frame" data-n="14" hidden>
 <section id="price-allinone">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> PRICING · 올인원 서비스</p>
-<h2 class="title">올인원 서비스는 세 가지를 묶어 <span class="pk">340만 원</span>입니다</h2>
+<div class="head-l">
+<p class="kicker">08 요금 · 올인원 서비스</p>
+<h2 class="title">중국마케팅 가격안내</h2>
 </div>
-<div class="grid4 grow">
-<div class="tile" style="padding:36px 32px;gap:8px">
-<p class="label pkt">구성 1</p>
-<h3 class="h3" style="min-height:94px">샤오홍슈 체험단</h3>
-<ul class="items" style="margin-bottom:24px">
-<li>체험단 10팀 이상</li>
-<li>영상과 사진 촬영</li>
-<li>팔로워 1천부터 10만까지</li>
-<li>따중디엔핑 리뷰 포함</li>
-</ul>
-<p class="price push">200만 원</p>
+<p class="lead">샤오홍슈 체험단, 샤오홍슈 공식계정 관리,<br>따중디엔핑 매장 개통과 활성화로 구성</p>
 </div>
-<div class="tile" style="padding:36px 32px;gap:8px">
-<p class="label pkt">구성 2</p>
-<h3 class="h3" style="min-height:94px">샤오홍슈 공식계정 관리</h3>
-<ul class="items" style="margin-bottom:24px">
-<li>공식계정(블루 V) 등록과 계정 관리</li>
-<li>매장 직접 방문 촬영</li>
-<li>주 1회부터 2회까지 업로드</li>
-<li>CS 운영</li>
-<li>1개월 운영 기준</li>
-</ul>
-<p class="price push">80만 원</p>
+<div class="stack">
+<div style="flex:1;display:flex">
+<div class="card">
+<p class="klabel">구성 1</p>
+<h3 class="ct" style="margin-top:15px">샤오홍슈 체험단</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 10팀 이상</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;영상과 사진 촬영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 팔로워 1천부터 10만까지</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;따중디엔핑 리뷰 포함</p>
 </div>
-<div class="tile" style="padding:36px 32px;gap:8px">
-<p class="label pkt">구성 3</p>
-<h3 class="h3" style="min-height:94px">따중디엔핑 매장 개통과 활성화</h3>
-<ul class="items" style="margin-bottom:24px">
-<li>따중디엔핑 고급형 1년</li>
-<li>매장 꾸미기</li>
-<li>쿠폰(단체구매)</li>
-<li>리뷰와 가게 노출 순위 관리</li>
-</ul>
-<p class="price push">60만 원</p>
-</div>
-<div class="tile hot" style="padding:36px 32px;gap:8px">
-<p class="label white">올인원 서비스 합계</p>
-<h3 class="h3 white" style="min-height:94px">구성 1 + 구성 2 + 구성 3</h3>
-<p class="note white" style="margin-bottom:24px">세 가지 구성을 더한 1회 요금입니다.</p>
-<p class="figure white push">340만 원</p>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">상품가격</p>
+<div class="pr"><p class="num">2,000,000</p><p class="won">원</p></div>
 </div>
 </div>
-<p class="foot-src">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
-<p class="foot-pg">14</p>
+<p class="plus">+</p>
+<div class="card">
+<p class="klabel">구성 2</p>
+<h3 class="ct" style="margin-top:15px">샤오홍슈 공식계정 관리</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;공식계정(블루 V) 등록과 계정 관리</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 직접 방문 촬영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;주 1회부터 2회까지 업로드</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;CS 운영</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;1개월 운영 기준</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">상품가격</p>
+<div class="pr"><p class="num">800,000</p><p class="won">원</p></div>
+</div>
+</div>
+<p class="plus">+</p>
+<div class="card">
+<p class="klabel">구성 3</p>
+<h3 class="ct" style="margin-top:15px">따중디엔핑 매장 개통과 활성화</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;따중디엔핑 고급형 1년</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 꾸미기</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;쿠폰(단체구매)</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;리뷰와 가게 노출 순위 관리</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">상품가격</p>
+<div class="pr"><p class="num">600,000</p><p class="won">원</p></div>
+</div>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">올인원 서비스 합계</p>
+<p class="tn">구성 1, 구성 2, 구성 3을 더한 1회 요금</p>
+</div>
+<div class="pr"><p class="num-xl">3,400,000</p><p class="won-xl">원</p></div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
+<p class="pg">14</p>
 </section>
 </div>
 <div class="frame" data-n="15" hidden>
-<section id="price-xhs" style="gap:48px">
+<section id="price-xhs">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> PRICING · 샤오홍슈</p>
-<h2 class="title">샤오홍슈 상품은 <span class="pk">팔로워 규모와 방식</span>에 따라 고릅니다</h2>
+<div class="head-l">
+<p class="kicker">08 요금 · 샤오홍슈</p>
+<h2 class="title">샤오홍슈 상품</h2>
 </div>
-<div class="ptable">
-<div class="phead">
-<p class="pth">상품</p>
-<p class="pth">조건</p>
-<p class="pth">구성</p>
-<p class="pth right">가격</p>
+<p class="lead">체험단, 팸투어, 왕홍투어, 공식 계정 등록</p>
 </div>
-<div class="prow">
-<p class="pname">샤오홍슈 체험단</p>
-<p class="pcond">팔로워 1천 이상</p>
-<p class="pdesc">체험단 10팀, 사진과 영상</p>
-<p class="pprice">100만 원</p>
+<div class="rows">
+<div class="r">
+<div class="rn"><p class="strong">샤오홍슈 체험단</p><p class="chip">팔로워 1천 이상</p></div>
+<p class="rd">체험단 10팀, 사진과 영상</p>
+<div class="pr"><p class="num">1,000,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">샤오홍슈 체험단</p>
-<p class="pcond">팔로워 1만 이상</p>
-<p class="pdesc">체험단 10팀, 사진과 영상</p>
-<p class="pprice">300만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">샤오홍슈 체험단</p><p class="chip">팔로워 1만 이상</p></div>
+<p class="rd">체험단 10팀, 사진과 영상</p>
+<div class="pr"><p class="num">3,000,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">샤오홍슈 팸투어(4인)</p>
-<p class="pcond">팔로워 1만 이상</p>
-<p class="pdesc">체험단 1팀, 브이로그 방식 촬영, 4개 계정에 업로드. 업체마다 20~30초 촬영</p>
-<p class="pprice">250만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">샤오홍슈 팸투어(4인)</p><p class="chip">팔로워 1만 이상</p></div>
+<p class="rd">체험단 1팀, 브이로그 방식 촬영, 4개 계정에 업로드<br>업체마다 20초부터 30초까지 촬영</p>
+<div class="pr"><p class="num">2,500,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">샤오홍슈 왕홍투어</p>
-<p class="pcond">팔로워 20만 이상</p>
-<p class="pdesc">왕홍 1팀, 단독 촬영. 브이로그 방식 촬영 선택 가능</p>
-<p class="pprice">가격 협의</p>
+<div class="r">
+<div class="rn"><p class="strong">샤오홍슈 왕홍투어</p><p class="chip">팔로워 20만 이상</p></div>
+<p class="rd">왕홍 1팀, 단독 촬영<br>브이로그 방식 촬영 선택 가능</p>
+<p class="nego">가격 협의</p>
 </div>
-<div class="prow">
-<p class="pname">샤오홍슈 공식 계정</p>
-<p class="pcond">1년</p>
-<p class="pdesc">공식계정(블루 V) 계정 등록</p>
-<p class="pprice">30만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">샤오홍슈 공식 계정</p><p class="chip-n">1년</p></div>
+<p class="rd">공식계정(블루 V) 계정 등록</p>
+<div class="pr"><p class="num">300,000</p><p class="won">원</p></div>
 </div>
+<div class="hr"></div>
 </div>
-<p class="foot-src">모든 상품가격은 부가세 별도</p>
-<p class="foot-pg">15</p>
+<div class="foot-line"></div>
+<p class="foot">모든 상품가격은 부가세 별도</p>
+<p class="pg">15</p>
 </section>
 </div>
 <div class="frame" data-n="16" hidden>
-<section id="price-dianping" style="gap:48px">
+<section id="price-dianping">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> PRICING · 따중디엔핑</p>
-<h2 class="title">따중디엔핑 매장 입점은 <span class="pk">기본형과 고급형</span>으로 나뉩니다</h2>
+<div class="head-l">
+<p class="kicker">08 요금 · 따중디엔핑</p>
+<h2 class="title">따중디엔핑 매장 입점 상품</h2>
 </div>
-<div class="ptable">
-<div class="phead">
-<p class="pth">상품</p>
-<p class="pth">업종·조건</p>
-<p class="pth">구성</p>
-<p class="pth right">가격</p>
+<p class="lead">기본형과 고급형(1년), 업종별 가격</p>
 </div>
-<div class="prow">
-<p class="pname">매장 입점 기본형</p>
-<p class="pcond">업종 구분 없음</p>
-<p class="pdesc">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)</p>
-<p class="pprice">10만 원</p>
+<div class="rows">
+<div class="r">
+<div class="rn"><p class="strong">매장 입점 기본형</p></div>
+<p class="rd">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)</p>
+<div class="pr"><p class="num">100,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">매장 입점 고급형(1년)</p>
-<p class="pcond">식당 · 쿠폰(단체구매) 상품 진행 시</p>
-<p class="pdesc">매장 계정 등록, 매장 꾸미기 지원, 순위와 노출 관리</p>
-<p class="pprice">100만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">매장 입점 고급형(1년) / 식당</p><p class="chip">쿠폰(단체구매) 상품 진행 시에만 가능</p></div>
+<p class="rd">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)<br>매장 꾸미기 지원, 순위와 노출 관리</p>
+<div class="pr"><p class="num">1,000,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">매장 입점 고급형(1년)</p>
-<p class="pcond">식당</p>
-<p class="pdesc">매장 계정 등록, 매장 꾸미기 지원, 순위와 노출 관리</p>
-<p class="pprice">150만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">매장 입점 고급형(1년) / 식당</p></div>
+<p class="rd">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)<br>매장 꾸미기 지원, 순위와 노출 관리</p>
+<div class="pr"><p class="num">1,500,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">매장 입점 고급형(1년)</p>
-<p class="pcond">일반상점</p>
-<p class="pdesc">매장 계정 등록, 매장 꾸미기 지원, 순위와 노출 관리</p>
-<p class="pprice">150만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">매장 입점 고급형(1년) / 일반상점</p></div>
+<p class="rd">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)<br>매장 꾸미기 지원, 순위와 노출 관리</p>
+<div class="pr"><p class="num">1,500,000</p><p class="won">원</p></div>
 </div>
-<div class="prow">
-<p class="pname">매장 입점 고급형(1년)</p>
-<p class="pcond">병원</p>
-<p class="pdesc">매장 계정 등록, 매장 꾸미기 지원, 고객 예약 기능 지원</p>
-<p class="pprice">250만 원</p>
+<div class="r">
+<div class="rn"><p class="strong">매장 입점 고급형(1년) / 병원</p></div>
+<p class="rd">매장 계정 등록(영업시간, 주소, 전화번호, 리뷰와 별점 관리)<br>매장 꾸미기 지원, 고객 예약 기능 지원</p>
+<div class="pr"><p class="num">2,500,000</p><p class="won">원</p></div>
 </div>
+<div class="hr"></div>
 </div>
-<p class="foot-src">모든 상품가격은 부가세 별도 · 고급형은 1년 기준</p>
-<p class="foot-pg">16</p>
+<div class="foot-line"></div>
+<p class="foot">모든 상품가격은 부가세 별도</p>
+<p class="pg">16</p>
 </section>
 </div>
 <div class="frame" data-n="17" hidden>
-<section id="process">
+<section id="price-all">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
 <div class="head">
-<p class="eyebrow"><span class="dot">●</span> PROCESS</p>
-<h2 class="title">상담부터 결과 공유까지 <span class="pk">다섯 단계</span>로 진행합니다</h2>
+<div class="head-l">
+<p class="kicker">08 요금 · 전체 단가</p>
+<h2 class="title">단가표</h2>
 </div>
-<div class="grid5 grow">
-<div class="tile" style="padding:32px 28px;gap:8px">
-<p class="step">01</p>
-<h3 class="h3 push">상담</h3>
-<p class="note">매장과 목표를 듣고 맞는 상품을 제안합니다.</p>
+<p class="lead">모든 상품가격은 부가세 별도</p>
 </div>
-<div class="tile" style="padding:32px 28px;gap:8px">
-<p class="step">02</p>
-<h3 class="h3 push">계약·준비</h3>
-<p class="note">상품을 확정하고 계정 등록에 필요한 자료를 받습니다.</p>
+<div class="cols">
+<div class="card" style="padding:28px 33px">
+<p class="klabel">올인원 서비스</p>
+<div class="hr" style="margin-top:17px"></div>
+<div class="pl">
+<div class="pl-l"><p class="pn">샤오홍슈 체험단</p><p class="ps">10팀 이상, 따중디엔핑 리뷰 포함</p></div>
+<p class="pp">2,000,000원</p>
 </div>
-<div class="tile" style="padding:32px 28px;gap:8px">
-<p class="step">03</p>
-<h3 class="h3 push">계정 개통</h3>
-<p class="note">샤오홍슈 공식계정과 따중디엔핑 매장을 엽니다.</p>
+<div class="pl">
+<div class="pl-l"><p class="pn">샤오홍슈 공식계정 관리</p><p class="ps">공식계정(블루 V) 등록과 관리</p></div>
+<p class="pp">800,000원</p>
 </div>
-<div class="tile" style="padding:32px 28px;gap:8px">
-<p class="step">04</p>
-<h3 class="h3 push">체험단 진행</h3>
-<p class="note">방문 일정을 공유하고 촬영과 업로드를 진행합니다.</p>
+<div class="pl">
+<div class="pl-l"><p class="pn">따중디엔핑 매장 개통과 활성화</p><p class="ps">고급형 1년, 쿠폰(단체구매)</p></div>
+<p class="pp">600,000원</p>
 </div>
-<div class="tile" style="padding:32px 28px;gap:8px">
-<p class="step">05</p>
-<h3 class="h3 push">운영·공유</h3>
-<p class="note">리뷰와 노출 순위를 관리하고 결과를 공유합니다.</p>
+<div class="hr-pk push"></div>
+<div class="bottom" style="padding:26px 0 8px">
+<p class="v">올인원 서비스 합계</p>
+<p class="pp-xl">3,400,000원</p>
 </div>
 </div>
-<p class="takeaway">진행 중 일정과 이슈는 <span class="pk">담당자가 실시간으로 공유합니다</span></p>
-<p class="foot-pg">17</p>
+<div class="card" style="padding:28px 33px">
+<p class="klabel">샤오홍슈</p>
+<div class="hr" style="margin-top:17px"></div>
+<div class="pl">
+<div class="pl-l"><p class="pn">체험단 10팀</p><p class="ps">팔로워 1천 이상</p></div>
+<p class="pp">1,000,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">체험단 10팀</p><p class="ps">팔로워 1만 이상</p></div>
+<p class="pp">3,000,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">팸투어(4인)</p><p class="ps">팔로워 1만 이상</p></div>
+<p class="pp">2,500,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">왕홍투어</p><p class="ps">팔로워 20만 이상</p></div>
+<p class="pp">가격 협의</p>
+</div>
+<div class="pl" style="border-bottom:none">
+<div class="pl-l"><p class="pn">공식 계정 등록</p><p class="ps">1년</p></div>
+<p class="pp">300,000원</p>
+</div>
+</div>
+<div class="card" style="padding:28px 33px">
+<p class="klabel">따중디엔핑 매장 입점</p>
+<div class="hr" style="margin-top:17px"></div>
+<div class="pl">
+<div class="pl-l"><p class="pn">기본형</p><p class="ps">매장 계정 등록</p></div>
+<p class="pp">100,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">고급형(1년) / 식당</p><p class="ps">쿠폰(단체구매) 상품 진행 시</p></div>
+<p class="pp">1,000,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">고급형(1년) / 식당</p></div>
+<p class="pp">1,500,000원</p>
+</div>
+<div class="pl">
+<div class="pl-l"><p class="pn">고급형(1년) / 일반상점</p></div>
+<p class="pp">1,500,000원</p>
+</div>
+<div class="pl" style="border-bottom:none">
+<div class="pl-l"><p class="pn">고급형(1년) / 병원</p><p class="ps">고객 예약 기능 지원</p></div>
+<p class="pp">2,500,000원</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
+<p class="pg">17</p>
 </section>
 </div>
 <div class="frame" data-n="18" hidden>
-<section id="closing" class="dark">
-<div class="cover-glow"></div>
-<img decoding="async" src="/china-marketing/world-dots-dark.png" alt="" style="position:absolute;left:-922px;top:10px;width:2600px;height:1326px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="중국" style="position:absolute;left:1430px;top:329px;width:60px;height:68px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="한국" style="position:absolute;left:1518px;top:325px;width:84px;height:95px;object-fit:contain">
-<img decoding="async" src="/china-marketing/pin.svg" alt="중국" style="position:absolute;left:1480px;top:414px;width:60px;height:68px;object-fit:contain">
-<p class="cover-eyebrow">CONTACT</p>
-<img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:128px;top:270px;width:236px;height:75px;object-fit:contain">
-<h1 class="display" style="position:absolute;left:128px;top:385px;width:1200px">감사합니다</h1>
-<p class="cover-sub" style="top:540px">상담과 견적 문의는 아래 연락처로 받습니다.</p>
-<div class="row" style="position:absolute;left:128px;top:640px;width:960px;height:170px">
-<div class="tile" style="padding:32px;gap:8px">
-<p class="label">(주)플랜더 이동욱 대표</p>
-<h3 class="h3"><a class="tel" href="tel:01028528248">010-2852-8248</a></h3>
+<section id="process">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">09 진행 과정</p>
+<h2 class="title">상담부터 결과 공유까지</h2>
 </div>
-<div class="tile" style="padding:32px;gap:8px">
-<p class="label">(주)플랜더 최승우 실장</p>
-<h3 class="h3"><a class="tel" href="tel:01067484554">010-6748-4554</a></h3>
+<p class="lead">다섯 단계로 진행합니다.</p>
+</div>
+<div class="stack">
+<div class="cols" style="gap:20px">
+<div class="card" style="padding:32px 30px">
+<p class="klabel">01</p>
+<h3 class="ct push">상담</h3>
+<p class="body" style="margin-top:12px">매장과 목표를 듣고 맞는 상품을 제안합니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">02</p>
+<h3 class="ct push">계약·준비</h3>
+<p class="body" style="margin-top:12px">상품을 확정하고 계정 등록에 필요한 자료를 받습니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">03</p>
+<h3 class="ct push">계정 개통</h3>
+<p class="body" style="margin-top:12px">샤오홍슈 공식계정과 따중디엔핑 매장을 엽니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">04</p>
+<h3 class="ct push">체험단 진행</h3>
+<p class="body" style="margin-top:12px">방문 일정을 공유하고 촬영과 업로드를 진행합니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">05</p>
+<h3 class="ct push">운영·공유</h3>
+<p class="body" style="margin-top:12px">리뷰와 노출 순위를 관리하고 결과를 공유합니다.</p>
 </div>
 </div>
-<p class="cover-meta"><b class="white">주식회사 플랜더</b><br>luby.im · www.plander.io</p>
+<div class="total">
+<div class="total-l">
+<p class="tl">진행 중 일정과 이슈</p>
+<p class="tn">담당자가 실시간으로 공유합니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">18</p>
+</section>
+</div>
+<div class="frame" data-n="19" hidden>
+<section id="closing">
+<svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-closing" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-closing)"/></svg>
+<img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
+<h1 class="hero" style="position:absolute;left:145px;top:470px;width:1200px">감사합니다</h1>
+<p class="lead" style="position:absolute;left:145px;top:622px;width:1200px;text-align:left">상담과 견적 문의는 아래 연락처로 받습니다.</p>
+<div style="position:absolute;left:145px;top:712px;width:900px;height:170px;display:flex;gap:24px">
+<div class="card" style="padding:30px 37px;gap:8px">
+<p class="small">(주)플랜더 이동욱 대표</p>
+<h3 class="ct"><a class="tel" href="tel:01028528248">010-2852-8248</a></h3>
+</div>
+<div class="card" style="padding:30px 37px;gap:8px">
+<p class="small">(주)플랜더 최승우 실장</p>
+<h3 class="ct"><a class="tel" href="tel:01067484554">010-6748-4554</a></h3>
+</div>
+</div>
+<div class="cover-line"></div>
+<p class="cover-l">luby.im · www.plander.io</p>
+<p class="cover-r">(주) 플랜더</p>
 </section>
 </div>
 </main>
 <nav class="bar" aria-label="슬라이드 이동">
 <span class="bar-title">루비AI 중국마케팅 서비스 소개서 2027</span>
 <button type="button" id="prev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-<span class="bar-count" id="count" aria-live="polite">01 / 18</span>
+<span class="bar-count" id="count" aria-live="polite">01 / 19</span>
 <button type="button" id="next" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
 </nav>
