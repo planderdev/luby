@@ -22,6 +22,12 @@ export const DECK_HTML = `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-1.webp">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-2.webp">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-3.webp">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-4.webp">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-5.webp">
+<link rel="preload" as="image" type="image/webp" href="/china-marketing/cover-xhs-6.webp">
 <style>
 
 /* ── 뷰어: 가로 화면은 한 장씩, 세로 화면은 이어서 ── */
@@ -36,6 +42,9 @@ p, li, h1, h2, h3 { overflow-wrap: break-word; word-break: keep-all; }
 .frame[hidden] { display: none; }
 .frame > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative; isolation: isolate; transform: scale(var(--s)); transform-origin: 0 0; }
 .tel { text-decoration: none; }
+/* 표지 캡처: 그림이 다 받아질 때까지 시작 자세(투명)로 멈춰 둔다 */
+.fan-hold .fan-c { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .fan-c { animation: none !important; } }
 
 html[data-mode="deck"], html[data-mode="deck"] body { height: 100%; overflow: hidden; }
 html[data-mode="deck"] body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -60,6 +69,7 @@ html[data-mode="scroll"] .bar { display: none; }
   html, body { height: auto !important; overflow: visible !important; }
   body, main { display: block !important; }
   .frame, .frame[hidden] { display: block !important; break-after: page; }
+  .fan-c { animation: none !important; }
   .frame > section { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bar, .hint { display: none !important; }
 }
@@ -185,6 +195,24 @@ section {
 .cover-l { position: absolute; left: 108px; top: 1003px; width: 1200px; font-size: 21px; line-height: 25px; color: var(--muted); }
 .cover-r { position: absolute; right: 84px; top: 1003px; width: 400px; text-align: right; font-size: 21px; line-height: 25px; color: var(--muted); }
 .tel { color: var(--ink); }
+
+/* 표지: 체험단 결과 캡처가 한곳에서 부채꼴로 펼쳐진다(IR 덱 표지와 같은 캡처 6장).
+   일반 규칙이 펼쳐진 완성 모습이고, 시작 자세는 @keyframes 의 from 에 둔다. */
+.fan { position: absolute; left: 761px; top: 56px; width: 1062px; height: 605px; }
+.fan-c { position: absolute; object-fit: contain; }
+.fan-1 { left: 0px; top: 38px; width: 360px; height: 514px; animation: fan-fade 340ms ease-out 120ms both, fan-1 850ms cubic-bezier(.2,.9,.3,1) 120ms both; }
+.fan-2 { left: 167px; top: 31px; width: 331px; height: 505px; animation: fan-fade 340ms ease-out 60ms both, fan-2 850ms cubic-bezier(.2,.9,.3,1) 60ms both; }
+.fan-3 { left: 291px; top: 10px; width: 304px; height: 495px; animation: fan-fade 340ms ease-out both, fan-3 850ms cubic-bezier(.2,.9,.3,1) both; }
+.fan-4 { left: 424px; top: 0px; width: 331px; height: 505px; animation: fan-fade 340ms ease-out 60ms both, fan-4 850ms cubic-bezier(.2,.9,.3,1) 60ms both; }
+.fan-5 { left: 543px; top: 19px; width: 360px; height: 514px; animation: fan-fade 340ms ease-out 120ms both, fan-5 850ms cubic-bezier(.2,.9,.3,1) 120ms both; }
+.fan-6 { left: 645px; top: 82px; width: 417px; height: 522px; animation: fan-fade 340ms ease-out 180ms both, fan-6 850ms cubic-bezier(.2,.9,.3,1) 180ms both; }
+@keyframes fan-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fan-1 { from { transform: translate(263px, -38px) rotate(12deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+@keyframes fan-2 { from { transform: translate(111px, -26px) rotate(7deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+@keyframes fan-3 { from { transform: translate(0px, 24px) rotate(3deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+@keyframes fan-4 { from { transform: translate(-146px, 5px) rotate(-7deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+@keyframes fan-5 { from { transform: translate(-280px, -19px) rotate(-12deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
+@keyframes fan-6 { from { transform: translate(-410px, -86px) rotate(-24deg) scale(0.9); } to { transform: translate(0px, 0px) rotate(0deg) scale(1); } }
 </style>
 </head>
 <body>
@@ -194,6 +222,14 @@ section {
 <section id="cover">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-cover" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-cover)"/></svg>
 <img decoding="async" class="year" src="/china-marketing/year-2027.svg" alt="">
+<div class="fan">
+<img class="fan-c fan-6" src="/china-marketing/cover-xhs-6.webp" alt="샤오홍슈 체험단 게시물: 제주 옷가게 쇼핑 후기">
+<img class="fan-c fan-1" src="/china-marketing/cover-xhs-1.webp" alt="샤오홍슈 체험단 게시물: 제주 식당 방문 후기">
+<img class="fan-c fan-5" src="/china-marketing/cover-xhs-5.webp" alt="샤오홍슈 체험단 게시물: 제주 사진관 방문 후기">
+<img class="fan-c fan-2" src="/china-marketing/cover-xhs-2.webp" alt="샤오홍슈 체험단 게시물: 제주 고깃집 방문 후기">
+<img class="fan-c fan-4" src="/china-marketing/cover-xhs-4.webp" alt="샤오홍슈 체험단 게시물: 제주 수족관 라운지 방문 후기">
+<img class="fan-c fan-3" src="/china-marketing/cover-xhs-3.webp" alt="샤오홍슈 체험단 게시물: 제주 고깃집 방문 후기">
+</div>
 <img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
 <h1 class="hero cover-title">중국마케팅<br>서비스 소개서</h1>
 <div class="cover-line"></div>
@@ -1049,6 +1085,19 @@ section {
     var s = m === "deck" ? Math.min(vw / W, (vh - bar.offsetHeight) / H) : vw / W;
     root.style.setProperty("--s", String(s));
     if (m === "scroll" && cur > 0) frames[cur].scrollIntoView();
+  }
+
+  // 표지 캡처는 그림이 준비된 뒤에 펼친다(늦어도 2.5초 뒤에는 펼친다)
+  var fan = document.querySelector(".fan");
+  if (fan) {
+    var imgs = Array.prototype.slice.call(fan.querySelectorAll("img")), left = imgs.length;
+    var open = function () { fan.classList.remove("fan-hold"); };
+    var one = function () { left -= 1; if (left <= 0) open(); };
+    fan.classList.add("fan-hold");
+    imgs.forEach(function (im) {
+      if (im.complete) one(); else { im.addEventListener("load", one); im.addEventListener("error", one); }
+    });
+    setTimeout(open, 2500);
   }
 
   cur = fromHash();
