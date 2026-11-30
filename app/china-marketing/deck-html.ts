@@ -90,27 +90,27 @@ section {
 
 /* 윗줄(문서 이름)과 아랫줄(각주·쪽번호) */
 .strap-dot { position: absolute; left: 96px; top: 76px; width: 9px; height: 9px; border-radius: 5px; background: var(--pink); }
-.strap { position: absolute; left: 119px; top: 69px; width: 900px; font-size: 19px; line-height: 22px; letter-spacing: 0.38px; color: var(--muted); }
+.strap { position: absolute; left: 119px; top: 69px; width: 900px; font-size: 21px; line-height: 24px; letter-spacing: 0.38px; color: var(--muted); }
 .w { color: var(--ink); }
 .foot-line { position: absolute; left: 96px; top: 976px; width: 1728px; height: 2px; background: var(--line); }
-.foot { position: absolute; left: 96px; top: 998px; width: 1400px; font-size: 18px; line-height: 22px; color: var(--muted); }
-.pg { position: absolute; right: 96px; top: 998px; width: 120px; text-align: right; font-size: 18px; line-height: 22px; color: var(--muted); }
+.foot { position: absolute; left: 96px; top: 998px; width: 1400px; font-size: 20px; line-height: 24px; color: var(--muted); }
+.pg { position: absolute; right: 96px; top: 998px; width: 120px; text-align: right; font-size: 20px; line-height: 24px; color: var(--muted); }
 
 /* 머리: 분홍 번호 + 제목, 오른쪽에 한 줄 설명 */
 .head { display: flex; justify-content: space-between; align-items: flex-end; }
 .head-l { display: flex; flex-direction: column; gap: 15px; }
-.kicker { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: 0.8px; color: var(--pink); }
+.kicker { font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: 0.8px; color: var(--pink); }
 .title { font-size: 60px; line-height: 69px; font-weight: 700; letter-spacing: -1.8px; color: var(--ink); }
-.lead { width: 780px; text-align: right; font-size: 23px; line-height: 35px; color: var(--ink-3); }
+.lead { width: 780px; text-align: right; font-size: 26px; line-height: 38px; color: var(--ink-3); }
 .hero { font-size: 114px; line-height: 126px; font-weight: 900; letter-spacing: -5.7px; color: var(--ink); }
 
 /* 글자 */
-.klabel { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: 1.2px; color: var(--pink); }
-.ct { font-size: 32px; line-height: 43px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
-.body { font-size: 22px; line-height: 33px; color: var(--ink-3); }
-.li { font-size: 22px; line-height: 33px; color: var(--ink-3); }
-.small { font-size: 19px; line-height: 23px; color: var(--muted); }
-.strong { font-size: 30px; line-height: 39px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
+.klabel { font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: 1.2px; color: var(--pink); }
+.ct { font-size: 36px; line-height: 47px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
+.body { font-size: 26px; line-height: 38px; color: var(--ink-3); }
+.li { font-size: 26px; line-height: 38px; color: var(--ink-3); }
+.small { font-size: 22px; line-height: 26px; color: var(--muted); }
+.strong { font-size: 33px; line-height: 43px; font-weight: 700; letter-spacing: -0.6px; color: var(--ink); }
 .dim { color: var(--dim); }
 .pk { color: var(--pink); }
 
@@ -118,7 +118,7 @@ section {
 .stack { flex: 1; display: flex; flex-direction: column; gap: 24px; }
 .cols { flex: 1; display: flex; gap: 24px; }
 .g2 { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.list { display: flex; flex-direction: column; gap: 10px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
 .push { margin-top: auto; }
 .grow { flex: 1; }
 
@@ -130,42 +130,42 @@ section {
 .hr-pk { height: 2px; background: var(--pink-line); }
 .ico { align-self: flex-start; width: 40px; height: 40px; color: var(--pink); }
 .plus { align-self: center; width: 51px; text-align: center; font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 33px; line-height: 39px; font-weight: 300; color: var(--dim); }
-.bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; }
+.bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 22px; }
 
 /* 가격: 숫자는 Inter, '원'은 작게 */
 .pr { display: flex; justify-content: flex-end; align-items: baseline; gap: 5px; }
 .num { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 42px; line-height: 51px; font-weight: 700; letter-spacing: -0.84px; color: var(--ink); }
-.won { font-size: 22px; line-height: 51px; font-weight: 500; color: var(--ink-3); }
+.won { font-size: 25px; line-height: 51px; font-weight: 500; color: var(--ink-3); }
 .num-xl { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 51px; line-height: 63px; font-weight: 800; letter-spacing: -1px; color: var(--ink); }
-.won-xl { font-size: 25px; line-height: 63px; font-weight: 500; color: var(--ink-3); }
-.nego { text-align: right; font-size: 30px; line-height: 51px; font-weight: 700; color: var(--pink); }
+.won-xl { font-size: 28px; line-height: 63px; font-weight: 500; color: var(--ink-3); }
+.nego { text-align: right; font-size: 33px; line-height: 51px; font-weight: 700; color: var(--pink); }
 
 /* 분홍 띠(합계·결론) */
 .total { display: flex; justify-content: space-between; align-items: center; height: 112px; padding: 0 40px; background: var(--pink-bg); border: 2px solid var(--pink-line); border-radius: 24px; }
 .total-l { display: flex; align-items: baseline; gap: 18px; }
-.tl { font-size: 25px; line-height: 37px; font-weight: 700; color: var(--ink); }
-.tn { font-size: 23px; line-height: 37px; color: var(--ink-3); }
+.tl { font-size: 28px; line-height: 40px; font-weight: 700; color: var(--ink); }
+.tn { font-size: 26px; line-height: 40px; color: var(--ink-3); }
 
 /* 칩 */
-.chip { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--pink-bg); border: 2px solid var(--pink-line); font-size: 18px; line-height: 25px; font-weight: 700; color: var(--pink); }
-.chip-n { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--chip-bg); border: 2px solid var(--line); font-size: 18px; line-height: 25px; font-weight: 700; color: var(--ink-3); }
+.chip { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--pink-bg); border: 2px solid var(--pink-line); font-size: 21px; line-height: 28px; font-weight: 700; color: var(--pink); }
+.chip-n { align-self: flex-start; padding: 3px 12px; border-radius: 9px; background: var(--chip-bg); border: 2px solid var(--line); font-size: 21px; line-height: 28px; font-weight: 700; color: var(--ink-3); }
 .chips { display: flex; gap: 12px; }
 
 /* 가로줄 표(상품 · 구성 · 가격) */
 .rows { display: flex; flex-direction: column; }
 .r { display: grid; grid-template-columns: 492px 1fr 345px; align-items: center; height: 130px; padding: 0 9px; border-top: 2px solid var(--line); }
 .rn { display: flex; flex-direction: column; gap: 9px; }
-.rd { font-size: 22px; line-height: 34px; color: var(--ink-3); }
+.rd { font-size: 25px; line-height: 37px; color: var(--ink-3); }
 
 /* 카드 안 두 칸 줄(이름 · 값) */
 .kv { display: flex; justify-content: space-between; align-items: center; padding: 19px 0; border-top: 2px solid var(--line-soft); }
-.v { font-size: 24px; line-height: 33px; font-weight: 700; color: var(--ink); }
+.v { font-size: 27px; line-height: 36px; font-weight: 700; color: var(--ink); }
 .pl { display: flex; justify-content: space-between; align-items: center; height: 109px; border-bottom: 2px solid var(--line-soft); }
 .pl-l { display: flex; flex-direction: column; gap: 3px; }
-.pn { font-size: 22px; line-height: 30px; color: var(--ink-2); }
-.ps { font-size: 18px; line-height: 25px; color: var(--muted); }
-.pp { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 25px; line-height: 32px; font-weight: 700; letter-spacing: -0.25px; color: var(--ink); }
-.pp-xl { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 31px; line-height: 39px; font-weight: 700; letter-spacing: -0.3px; color: var(--pink); }
+.pn { font-size: 24px; line-height: 32px; color: var(--ink-2); }
+.ps { font-size: 20px; line-height: 27px; color: var(--muted); }
+.pp { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 27px; line-height: 34px; font-weight: 700; letter-spacing: -0.25px; color: var(--ink); }
+.pp-xl { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.3px; color: var(--pink); }
 
 /* 사실 줄(왼쪽 목록) */
 .fact { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 163px; border-top: 2px solid var(--line); }
@@ -182,8 +182,8 @@ section {
 .year { position: absolute; left: 936px; top: 658px; width: 887px; height: 288px; }
 .cover-title { position: absolute; left: 145px; top: 651px; width: 780px; }
 .cover-line { position: absolute; left: 108px; top: 960px; width: 1704px; height: 2px; background: var(--line); }
-.cover-l { position: absolute; left: 108px; top: 1003px; width: 1200px; font-size: 19px; line-height: 23px; color: var(--muted); }
-.cover-r { position: absolute; right: 84px; top: 1003px; width: 400px; text-align: right; font-size: 19px; line-height: 23px; color: var(--muted); }
+.cover-l { position: absolute; left: 108px; top: 1003px; width: 1200px; font-size: 21px; line-height: 25px; color: var(--muted); }
+.cover-r { position: absolute; right: 84px; top: 1003px; width: 400px; text-align: right; font-size: 21px; line-height: 25px; color: var(--muted); }
 .tel { color: var(--ink); }
 </style>
 </head>
@@ -456,7 +456,7 @@ section {
 <p class="lead">더 큰 확산이 필요할 때 선택합니다.</p>
 </div>
 <div class="cols" style="gap:48px">
-<div style="width:560px;display:flex;flex-direction:column;gap:24px">
+<div style="width:600px;display:flex;flex-direction:column;gap:24px">
 <div class="card" style="padding:32px 37px">
 <p class="klabel">팔로워 1만 이상</p>
 <h3 class="ct" style="margin-top:12px">팸투어(4인)</h3>
@@ -478,10 +478,10 @@ section {
 </div>
 <div class="card">
 <div class="phones">
-<img decoding="async" class="phone" src="/china-marketing/xhs-content-1.jpg" alt="샤오홍슈 게시물: 제주에서 찍은 인생네컷 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-content-2.jpg" alt="샤오홍슈 게시물: 제주 거리에서 찍은 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-content-3.jpg" alt="샤오홍슈 게시물: 제주 공항 근처 풍경 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-content-4.jpg" alt="샤오홍슈 게시물: 제주 식당 음식 사진">
+<img decoding="async" class="phone" style="width:237px;height:450px" src="/china-marketing/xhs-content-1.jpg" alt="샤오홍슈 게시물: 제주에서 찍은 인생네컷 사진">
+<img decoding="async" class="phone" style="width:237px;height:450px" src="/china-marketing/xhs-content-2.jpg" alt="샤오홍슈 게시물: 제주 거리에서 찍은 사진">
+<img decoding="async" class="phone" style="width:237px;height:450px" src="/china-marketing/xhs-content-3.jpg" alt="샤오홍슈 게시물: 제주 공항 근처 풍경 사진">
+<img decoding="async" class="phone" style="width:237px;height:450px" src="/china-marketing/xhs-content-4.jpg" alt="샤오홍슈 게시물: 제주 식당 음식 사진">
 </div>
 <p class="small push">샤오홍슈에 올라간 실제 콘텐츠</p>
 </div>
@@ -702,8 +702,8 @@ section {
 <div style="flex:1;display:flex">
 <div class="card">
 <p class="klabel">구성 1</p>
-<h3 class="ct" style="margin-top:15px">샤오홍슈 체험단</h3>
-<div class="list" style="margin-top:26px">
+<h3 class="ct" style="margin-top:12px">샤오홍슈 체험단</h3>
+<div class="list" style="margin-top:18px">
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 10팀 이상</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;영상과 사진 촬영</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 팔로워 1천부터 10만까지</p>
@@ -718,8 +718,8 @@ section {
 <p class="plus">+</p>
 <div class="card">
 <p class="klabel">구성 2</p>
-<h3 class="ct" style="margin-top:15px">샤오홍슈 공식계정 관리</h3>
-<div class="list" style="margin-top:26px">
+<h3 class="ct" style="margin-top:12px">샤오홍슈 공식계정 관리</h3>
+<div class="list" style="margin-top:18px">
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;공식계정(블루 V) 등록과 계정 관리</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 직접 방문 촬영</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;주 1회부터 2회까지 업로드</p>
@@ -735,8 +735,8 @@ section {
 <p class="plus">+</p>
 <div class="card">
 <p class="klabel">구성 3</p>
-<h3 class="ct" style="margin-top:15px">따중디엔핑 매장 개통과 활성화</h3>
-<div class="list" style="margin-top:26px">
+<h3 class="ct" style="margin-top:12px">따중디엔핑 매장 개통과 활성화</h3>
+<div class="list" style="margin-top:18px">
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;따중디엔핑 고급형 1년</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;매장 꾸미기</p>
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;쿠폰(단체구매)</p>
