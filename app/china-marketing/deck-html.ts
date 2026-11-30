@@ -387,14 +387,11 @@ section {
 <p class="tl">올인원 서비스</p>
 <p class="tn">이 세 가지를 한 번에 묶은 상품</p>
 </div>
-<div class="pr">
-<p class="num-xl">3,400,000</p>
-<p class="won-xl">원</p>
-</div>
+<p class="tn">요금은 뒤에서 안내드립니다</p>
 </div>
 </div>
 <div class="foot-line"></div>
-<p class="foot">모든 상품가격은 부가세 별도</p>
+<p class="foot">(주) 플랜더</p>
 <p class="pg">05</p>
 </section>
 </div>
