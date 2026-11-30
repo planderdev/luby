@@ -13,7 +13,7 @@ export const DECK_HTML = `<!doctype html>
 <meta property="og:site_name" content="루비AI">
 <meta property="og:title" content="루비AI 중국마케팅 서비스 소개서 2027">
 <meta property="og:description" content="샤오홍슈 체험단부터 따중디엔핑 매장 운영까지, 루비AI 중국마케팅이 대행 없이 직접 실행합니다.">
-<meta property="og:image" content="https://luby.im/china-marketing/og.jpg">
+<meta property="og:image" content="https://luby.im/china-marketing/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
 <meta name="twitter:card" content="summary_large_image">
