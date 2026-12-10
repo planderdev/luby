@@ -206,7 +206,7 @@ section {
 .bc { width: 300px; display: flex; flex-direction: column; align-items: center; }
 .bc .chip, .bc .chip-n { align-self: center; margin-bottom: 10px; }
 .bv { margin-bottom: 14px; font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 48px; line-height: 56px; font-weight: 800; letter-spacing: -1px; color: var(--ink); }
-.bar { width: 220px; border-radius: 14px 14px 0 0; }
+.cbar { width: 220px; border-radius: 14px 14px 0 0; }
 .chart-x { display: flex; justify-content: space-around; padding: 14px 30px 0; }
 .chart-x p { width: 300px; text-align: center; font-size: 22px; line-height: 26px; color: var(--muted); }
 
@@ -303,17 +303,17 @@ section {
 <div class="chart">
 <div class="bc">
 <p class="bv">11.2만 명</p>
-<div class="bar" style="height:54px;background:#3A2330"></div>
+<div class="cbar" style="height:54px;background:#3A2330"></div>
 </div>
 <div class="bc">
 <p class="chip">전년 대비 +133%</p>
 <p class="bv">26.1만 명</p>
-<div class="bar" style="height:126px;background:#7E2954"></div>
+<div class="cbar" style="height:126px;background:#7E2954"></div>
 </div>
 <div class="bc">
 <p class="chip">전년 대비 +137.5%</p>
 <p class="bv pk">61.9만 명</p>
-<div class="bar" style="height:300px;background:#EC4899"></div>
+<div class="cbar" style="height:300px;background:#EC4899"></div>
 </div>
 </div>
 <div class="chart-x"><p>2023년</p><p>2024년</p><p>2025년</p></div>
@@ -359,17 +359,17 @@ section {
 <div class="chart">
 <div class="bc">
 <p class="bv">3억 회</p>
-<div class="bar" style="height:94px;background:#3A1A2A"></div>
+<div class="cbar" style="height:94px;background:#3A1A2A"></div>
 </div>
 <div class="bc">
 <p class="chip">1년 반 만에 2배</p>
 <p class="bv">6억 회</p>
-<div class="bar" style="height:188px;background:#7E2954"></div>
+<div class="cbar" style="height:188px;background:#7E2954"></div>
 </div>
 <div class="bc">
 <p class="chip">월 이용자 4억 명</p>
 <p class="bv pk">8억 회+</p>
-<div class="bar" style="height:250px;background:#EC4899"></div>
+<div class="cbar" style="height:250px;background:#EC4899"></div>
 </div>
 </div>
 <div class="chart-x"><p>2023년 중반</p><p>2024년 4분기</p><p>2026년 5월</p></div>

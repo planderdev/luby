@@ -1,4 +1,4 @@
-// 루비AI 중국마케팅 서비스 소개서 2027 — 웹 덱(슬라이드 18장을 한 문서로 묶은 것).
+// 루비AI 중국마케팅 서비스 소개서 2027 — 웹 덱(슬라이드 23장을 한 문서로 묶은 것).
 // 슬라이드 원본은 Claude Slides 아티팩트이고, 이 파일은 그 웹 사본이다.
 // 문구·요금을 고칠 때는 아티팩트와 이 파일을 함께 고친다. 이미지는 public/china-marketing/.
 export const DECK_HTML = `<!doctype html>
@@ -196,6 +196,23 @@ section {
 .cover-r { position: absolute; right: 84px; top: 1003px; width: 400px; text-align: right; font-size: 21px; line-height: 25px; color: var(--muted); }
 .tel { color: var(--ink); }
 
+/* 숫자 타일 · 막대 차트(샤오홍슈 검색량) */
+.side { flex: none; display: flex; flex-direction: column; gap: 24px; width: 520px; }
+.tile { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 37px; background: var(--card); border: 2px solid var(--line); border-radius: 27px; }
+.tile-pk { background: var(--pink-bg); border: 2px solid var(--pink-line); }
+.tile-n { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 54px; line-height: 58px; font-weight: 800; letter-spacing: -1.4px; color: var(--ink); }
+.tile-n-pk { color: var(--pink); }
+.tile-t { font-size: 27px; line-height: 36px; font-weight: 700; color: var(--ink); }
+.tile-s { font-size: 24px; line-height: 30px; color: var(--muted); }
+.chart { flex: 1; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 30px; border-bottom: 2px solid var(--line); }
+.bc { width: 300px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.bv { font-family: Inter, 'Noto Sans KR', sans-serif; font-size: 48px; line-height: 56px; font-weight: 800; letter-spacing: -1px; color: var(--ink); }
+.bv-pk { color: var(--pink); }
+.cbar { width: 220px; border-radius: 14px; }
+.chart-x { display: flex; justify-content: space-around; padding: 14px 30px 0; }
+.chart-x-l { width: 300px; text-align: center; font-size: 24px; line-height: 28px; color: var(--muted); }
+.kv-pk { border-top: 2px solid var(--pink-line); }
+
 /* 표지: 체험단 결과 캡처가 한곳에서 부채꼴로 펼쳐진다(IR 덱 표지와 같은 캡처 6장).
    일반 규칙이 펼쳐진 완성 모습이고, 시작 자세는 @keyframes 의 from 에 둔다. */
 .fan { position: absolute; left: 761px; top: 56px; width: 1062px; height: 605px; }
@@ -330,7 +347,7 @@ section {
 <div class="hr" style="margin-top:26px"></div>
 <div class="list" style="margin-top:22px">
 <p class="li"><span class="dim">–</span>&nbsp;&nbsp;젊은 층이 일상과 여행을 기록하는 SNS</p>
-<p class="li"><span class="dim">–</span>&nbsp;&nbsp;유행과 입소문이 시작되는 곳</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;맛집·여행 정보를 검색으로 찾는 곳</p>
 </div>
 <p class="chip push">루비AI 운영 채널</p>
 </div>
@@ -361,6 +378,73 @@ section {
 </section>
 </div>
 <div class="frame" data-n="5" hidden>
+<section id="xhs-search">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">03 채널</p>
+<h2 class="title">샤오홍슈는 <span class="pk">검색하는 앱</span>입니다</h2>
+</div>
+<p class="lead">중국 손님은 맛집·여행·쇼핑 정보를<br>샤오홍슈 검색으로 찾습니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card">
+<p class="klabel">샤오홍슈 하루 검색량</p>
+<div class="chart">
+<div class="bc">
+<p class="bv">3억 회</p>
+<div class="cbar" style="height:94px;background:#3A1A2A"></div>
+</div>
+<div class="bc">
+<p class="chip" style="align-self:center">1년 반 만에 2배</p>
+<p class="bv">6억 회</p>
+<div class="cbar" style="height:188px;background:#7E2954"></div>
+</div>
+<div class="bc">
+<p class="chip" style="align-self:center">월 이용자 4억 명</p>
+<p class="bv bv-pk">8억 회+</p>
+<div class="cbar" style="height:250px;background:#EC4899"></div>
+</div>
+</div>
+<div class="chart-x">
+<p class="chart-x-l">2023년 중반</p>
+<p class="chart-x-l">2024년 4분기</p>
+<p class="chart-x-l">2026년 5월</p>
+</div>
+</div>
+<div class="side">
+<div class="tile">
+<p class="tile-n">70%</p>
+<p class="tile-t">검색을 쓰는 월 이용자</p>
+<p class="tile-s">샤오홍슈 이용자 10명 중 7명</p>
+</div>
+<div class="tile tile-pk">
+<p class="tile-n tile-n-pk">3명 중 1명</p>
+<p class="tile-t">앱을 열자마자 검색</p>
+<p class="tile-s">앱에서 하는 첫 행동이 검색</p>
+</div>
+<div class="tile">
+<p class="tile-n">약 70%</p>
+<p class="tile-t">여성 이용자 비중</p>
+<p class="tile-s">치엔과(千瓜) 이용자 보고서 기준</p>
+</div>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">검색했을 때 매장 정보가 없으면</p>
+<p class="tn">그 자리는 다른 매장의 후기가 채웁니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">출처: 샤오홍슈 2024 검색 트렌드 보고서 · 치엔과 이용자 보고서 · 중국 현지 매체 보도 (하루 검색량은 추정치 포함)</p>
+<p class="pg">05</p>
+</section>
+</div>
+<div class="frame" data-n="6" hidden>
 <section id="flow">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -428,10 +512,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">05</p>
+<p class="pg">06</p>
 </section>
 </div>
-<div class="frame" data-n="6" hidden>
+<div class="frame" data-n="7" hidden>
 <section id="xhs-review">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -474,10 +558,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">06</p>
+<p class="pg">07</p>
 </section>
 </div>
-<div class="frame" data-n="7" hidden>
+<div class="frame" data-n="8" hidden>
 <section id="xhs-tour">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -521,10 +605,56 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">07</p>
+<p class="pg">08</p>
 </section>
 </div>
-<div class="frame" data-n="8" hidden>
+<div class="frame" data-n="9" hidden>
+<section id="xhs-koc">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">체험단과 왕홍, <span class="pk">역할이 다릅니다</span></h2>
+</div>
+<p class="lead">후기는 여러 명이 쌓고,<br>화제는 한 명이 만듭니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card card-pk">
+<p class="klabel">여러 명의 방문 후기 · KOC</p>
+<h3 class="ct" style="margin-top:12px">샤오홍슈 체험단</h3>
+<div class="push">
+<div class="kv kv-pk"><p class="body">팔로워</p><p class="v">1천부터 10만까지</p></div>
+<div class="kv kv-pk"><p class="body">강점</p><p class="v">실제 방문 후기로 신뢰를 쌓음</p></div>
+<div class="kv kv-pk"><p class="body">콘텐츠</p><p class="v">10팀 이상의 게시물이 검색에 쌓임</p></div>
+<div class="kv kv-pk"><p class="body">이럴 때</p><p class="v pk">매장을 처음 알릴 때, 후기가 부족할 때</p></div>
+</div>
+</div>
+<div class="card">
+<p class="klabel">한 팀의 넓은 노출 · KOL</p>
+<h3 class="ct" style="margin-top:12px">팸투어와 왕홍투어</h3>
+<div class="push">
+<div class="kv"><p class="body">팔로워</p><p class="v">팸투어 1만 이상, 왕홍 20만 이상</p></div>
+<div class="kv"><p class="body">강점</p><p class="v">한 번에 넓게 알리고 화제를 만듦</p></div>
+<div class="kv"><p class="body">콘텐츠</p><p class="v">브이로그 방식의 단독 촬영 영상</p></div>
+<div class="kv"><p class="body">이럴 때</p><p class="v">오픈·시즌 행사처럼 확산이 필요할 때</p></div>
+</div>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">추천 순서</p>
+<p class="tn">체험단으로 후기를 먼저 쌓고, 확산이 필요할 때 팸투어·왕홍투어를 더합니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">09</p>
+</section>
+</div>
+<div class="frame" data-n="10" hidden>
 <section id="xhs-official">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -567,10 +697,127 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">08</p>
+<p class="pg">10</p>
 </section>
 </div>
-<div class="frame" data-n="9" hidden>
+<div class="frame" data-n="11" hidden>
+<section id="xhs-seo">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">검색에 걸리는 <span class="pk">콘텐츠로 만듭니다</span></h2>
+</div>
+<p class="lead">올리는 것보다,<br>검색했을 때 나오는 것이 중요합니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card">
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+<h3 class="ct push">검색 키워드</h3>
+<p class="body" style="margin-top:12px">제목과 본문 앞부분에 손님이 찾는 검색어를 넣습니다.</p>
+</div>
+<div class="card">
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+<h3 class="ct push">구체적인 검색어</h3>
+<p class="body" style="margin-top:12px">‘제주 공항 근처 맛집’처럼 실제로 찾는 말로 잡습니다.</p>
+</div>
+<div class="card">
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+<h3 class="ct push">저장하고 싶은 정보</h3>
+<p class="body" style="margin-top:12px">위치·메뉴·가격처럼 방문에 필요한 정보를 담습니다.</p>
+</div>
+<div class="card">
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+<h3 class="ct push">꾸준한 업로드</h3>
+<p class="body" style="margin-top:12px">공식계정에 매주 올려 계정 신뢰를 쌓습니다.</p>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">검색에 남는 콘텐츠</p>
+<p class="tn">캠페인이 끝나도 게시물은 검색 결과에 남습니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">11</p>
+</section>
+</div>
+<div class="frame" data-n="12" hidden>
+<section id="xhs-growth">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">효과는 <span class="pk">쌓이면서</span> 커집니다</h2>
+</div>
+<p class="lead">한 번의 노출보다,<br>꾸준히 쌓인 후기가 힘을 냅니다.</p>
+</div>
+<div class="stack">
+<div style="flex:1;display:flex">
+<div class="card">
+<p class="klabel">1~2개월</p>
+<h3 class="ct" style="margin-top:15px">콘텐츠를 쌓는 시기</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;체험단 방문과 후기 업로드</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;공식계정 등록과 첫 게시물</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;따중디엔핑 매장 꾸미기</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">단계</p>
+<p class="strong">쌓기</p>
+</div>
+</div>
+<p class="plus">→</p>
+<div class="card">
+<p class="klabel">3개월부터</p>
+<h3 class="ct" style="margin-top:15px">검색 유입이 늘어나는 시기</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;쌓인 게시물이 검색에 노출</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;후기를 본 손님이 공식계정 확인</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;저장과 공유로 추가 확산</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">단계</p>
+<p class="strong">검색 노출</p>
+</div>
+</div>
+<p class="plus">→</p>
+<div class="card">
+<p class="klabel">6개월부터</p>
+<h3 class="ct" style="margin-top:15px">유입이 자리 잡는 시기</h3>
+<div class="list" style="margin-top:26px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;검색으로 들어오는 꾸준한 유입</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;리뷰와 별점 누적</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;공식계정 신뢰도 안정</p>
+</div>
+<div class="hr push"></div>
+<div class="bottom">
+<p class="small">단계</p>
+<p class="strong">안정</p>
+</div>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">기간 안내</p>
+<p class="tn">업종·지역·운영 빈도에 따라 달라집니다</p>
+</div>
+<p class="tn">실적을 보장하는 수치는 아닙니다</p>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">기간은 샤오홍슈 운영에서 일반적으로 안내되는 흐름이며, 매장마다 다를 수 있습니다.</p>
+<p class="pg">12</p>
+</section>
+</div>
+<div class="frame" data-n="13" hidden>
 <section id="dianping">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -607,10 +854,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">화면은 따중디엔핑 매장 페이지 예시이며, 전·후는 서로 다른 매장입니다.</p>
-<p class="pg">09</p>
+<p class="pg">13</p>
 </section>
 </div>
-<div class="frame" data-n="10" hidden>
+<div class="frame" data-n="14" hidden>
 <section id="rank">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -650,10 +897,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주)플랜더 운영 실적 · 따중디엔핑 음식점 카테고리 기준</p>
-<p class="pg">10</p>
+<p class="pg">14</p>
 </section>
 </div>
-<div class="frame" data-n="11" hidden>
+<div class="frame" data-n="15" hidden>
 <section id="team">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -688,10 +935,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">11</p>
+<p class="pg">15</p>
 </section>
 </div>
-<div class="frame" data-n="12" hidden>
+<div class="frame" data-n="16" hidden>
 <section id="clients">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -707,10 +954,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">로고는 각 고객사의 자산입니다.</p>
-<p class="pg">12</p>
+<p class="pg">16</p>
 </section>
 </div>
-<div class="frame" data-n="13" hidden>
+<div class="frame" data-n="17" hidden>
 <section id="price">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-price" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-price)"/></svg>
 <img decoding="async" class="year" src="/china-marketing/year-2027.svg" alt="">
@@ -720,7 +967,7 @@ section {
 <p class="cover-r">(주) 플랜더</p>
 </section>
 </div>
-<div class="frame" data-n="14" hidden>
+<div class="frame" data-n="18" hidden>
 <section id="price-allinone">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -792,10 +1039,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
-<p class="pg">14</p>
+<p class="pg">18</p>
 </section>
 </div>
-<div class="frame" data-n="15" hidden>
+<div class="frame" data-n="19" hidden>
 <section id="price-xhs">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -836,10 +1083,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도</p>
-<p class="pg">15</p>
+<p class="pg">19</p>
 </section>
 </div>
-<div class="frame" data-n="16" hidden>
+<div class="frame" data-n="20" hidden>
 <section id="price-dianping">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -880,10 +1127,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도</p>
-<p class="pg">16</p>
+<p class="pg">20</p>
 </section>
 </div>
-<div class="frame" data-n="17" hidden>
+<div class="frame" data-n="21" hidden>
 <section id="price-all">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -967,10 +1214,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
-<p class="pg">17</p>
+<p class="pg">21</p>
 </section>
 </div>
-<div class="frame" data-n="18" hidden>
+<div class="frame" data-n="22" hidden>
 <section id="process">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1018,10 +1265,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">18</p>
+<p class="pg">22</p>
 </section>
 </div>
-<div class="frame" data-n="19" hidden>
+<div class="frame" data-n="23" hidden>
 <section id="closing">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-closing" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-closing)"/></svg>
 <img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
@@ -1046,7 +1293,7 @@ section {
 <nav class="bar" aria-label="슬라이드 이동">
 <span class="bar-title">루비AI 중국마케팅 서비스 소개서 2027</span>
 <button type="button" id="prev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-<span class="bar-count" id="count" aria-live="polite">01 / 19</span>
+<span class="bar-count" id="count" aria-live="polite">01 / 23</span>
 <button type="button" id="next" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
 </nav>
