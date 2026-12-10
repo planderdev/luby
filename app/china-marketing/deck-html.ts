@@ -1,4 +1,4 @@
-// 루비AI 중국마케팅 서비스 소개서 2027 — 웹 덱(슬라이드 23장을 한 문서로 묶은 것).
+// 루비AI 중국마케팅 서비스 소개서 2027 — 웹 덱(슬라이드 25장을 한 문서로 묶은 것).
 // 슬라이드 원본은 Claude Slides 아티팩트이고, 이 파일은 그 웹 사본이다.
 // 문구·요금을 고칠 때는 아티팩트와 이 파일을 함께 고친다. 이미지는 public/china-marketing/.
 export const DECK_HTML = `<!doctype html>
@@ -305,7 +305,7 @@ section {
 <div class="total">
 <div class="total-l">
 <p class="tl">루비AI가 한 번에 맡습니다</p>
-<p class="tn">실행 인력, 인플루언서 매칭, 현지 채널 운영</p>
+<p class="tn">실행 인력, 인플루언서 매칭, 현지 채널 운영, 광고 집행</p>
 </div>
 </div>
 </div>
@@ -505,7 +505,7 @@ section {
 <div class="total">
 <div class="total-l">
 <p class="tl">올인원 서비스</p>
-<p class="tn">이 세 가지를 한 번에 묶은 상품</p>
+<p class="tn">이 세 가지를 한 번에 묶은 상품 · 샤오홍슈 광고는 선택으로 더합니다</p>
 </div>
 <p class="tn">요금은 뒤에서 안내드립니다</p>
 </div>
@@ -747,6 +747,111 @@ section {
 </section>
 </div>
 <div class="frame" data-n="12" hidden>
+<section id="xhs-ads">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">샤오홍슈 광고 집행</h2>
+</div>
+<p class="lead">샤오홍슈 공식 광고 도구 세 가지를<br>매장 상황에 맞게 운영합니다.</p>
+</div>
+<div class="stack">
+<div class="cols">
+<div class="card">
+<p class="klabel">인플루언서 공식 협업</p>
+<h3 class="ct" style="margin-top:12px">푸공잉 <span class="dim">蒲公英</span></h3>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;샤오홍슈 공식 인플루언서 협업 플랫폼</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;왕홍 섭외와 진행을 플랫폼 안에서 관리</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;협찬 게시물에 광고 표기를 붙여 진행</p>
+</div>
+<p class="chip push">왕홍·팸투어를 진행할 때</p>
+</div>
+<div class="card">
+<p class="klabel">게시물 부스팅</p>
+<h3 class="ct" style="margin-top:12px">슈탸오 <span class="dim">薯条</span></h3>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;이미 올린 게시물의 노출을 늘리는 도구</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;반응이 좋은 후기를 골라 더 넓게 노출</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;소액으로 시작해 반응을 확인</p>
+</div>
+<p class="chip push">후기가 쌓였을 때</p>
+</div>
+<div class="card">
+<p class="klabel">피드·검색 광고</p>
+<h3 class="ct" style="margin-top:12px">쥐광 <span class="dim">聚光</span></h3>
+<div class="hr" style="margin-top:26px"></div>
+<div class="list" style="margin-top:22px">
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;피드와 검색 결과에 노출되는 광고</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;손님이 찾는 검색어에 매장을 노출</p>
+<p class="li"><span class="dim">–</span>&nbsp;&nbsp;노출·클릭 데이터를 보며 운영</p>
+</div>
+<p class="chip push">시즌·행사에 집중할 때</p>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">루비AI 운영 방식</p>
+<p class="tn">콘텐츠를 먼저 쌓고, 반응이 좋은 게시물에 광고를 더합니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">12</p>
+</section>
+</div>
+<div class="frame" data-n="13" hidden>
+<section id="xhs-ads-flow">
+<div class="strap-dot"></div>
+<p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
+<div class="head">
+<div class="head-l">
+<p class="kicker">04 서비스</p>
+<h2 class="title">콘텐츠에 <span class="pk">광고를 더하는 순서</span></h2>
+</div>
+<p class="lead">광고만 따로 하지 않고,<br>쌓인 콘텐츠 위에 더합니다.</p>
+</div>
+<div class="stack">
+<div class="cols" style="gap:20px">
+<div class="card" style="padding:32px 30px">
+<p class="klabel">01 · 푸공잉</p>
+<h3 class="ct push">콘텐츠 만들기</h3>
+<p class="body" style="margin-top:12px">왕홍·체험단과 협업해 콘텐츠를 먼저 만듭니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">02 · 슈탸오</p>
+<h3 class="ct push">반응 확인</h3>
+<p class="body" style="margin-top:12px">소액으로 노출해 보고, 반응이 좋은 게시물을 고릅니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">03 · 쥐광</p>
+<h3 class="ct push">검색·피드 광고</h3>
+<p class="body" style="margin-top:12px">손님이 찾는 검색어와 피드에 고른 게시물을 노출합니다.</p>
+</div>
+<div class="card" style="padding:32px 30px">
+<p class="klabel">04</p>
+<h3 class="ct push">결과 공유</h3>
+<p class="body" style="margin-top:12px">노출과 클릭 결과를 정리해 다음 운영에 반영합니다.</p>
+</div>
+</div>
+<div class="total">
+<div class="total-l">
+<p class="tl">광고의 역할</p>
+<p class="tn">후기와 공식계정이 있어야, 광고를 본 손님이 믿고 방문합니다</p>
+</div>
+</div>
+</div>
+<div class="foot-line"></div>
+<p class="foot">(주) 플랜더</p>
+<p class="pg">13</p>
+</section>
+</div>
+<div class="frame" data-n="14" hidden>
 <section id="xhs-growth">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -814,10 +919,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">기간은 샤오홍슈 운영에서 일반적으로 안내되는 흐름이며, 매장마다 다를 수 있습니다.</p>
-<p class="pg">12</p>
+<p class="pg">14</p>
 </section>
 </div>
-<div class="frame" data-n="13" hidden>
+<div class="frame" data-n="15" hidden>
 <section id="dianping">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -854,10 +959,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">화면은 따중디엔핑 매장 페이지 예시이며, 전·후는 서로 다른 매장입니다.</p>
-<p class="pg">13</p>
+<p class="pg">15</p>
 </section>
 </div>
-<div class="frame" data-n="14" hidden>
+<div class="frame" data-n="16" hidden>
 <section id="rank">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -897,10 +1002,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주)플랜더 운영 실적 · 따중디엔핑 음식점 카테고리 기준</p>
-<p class="pg">14</p>
+<p class="pg">16</p>
 </section>
 </div>
-<div class="frame" data-n="15" hidden>
+<div class="frame" data-n="17" hidden>
 <section id="team">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -935,10 +1040,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">15</p>
+<p class="pg">17</p>
 </section>
 </div>
-<div class="frame" data-n="16" hidden>
+<div class="frame" data-n="18" hidden>
 <section id="clients">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -954,10 +1059,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">로고는 각 고객사의 자산입니다.</p>
-<p class="pg">16</p>
+<p class="pg">18</p>
 </section>
 </div>
-<div class="frame" data-n="17" hidden>
+<div class="frame" data-n="19" hidden>
 <section id="price">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-price" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-price)"/></svg>
 <img decoding="async" class="year" src="/china-marketing/year-2027.svg" alt="">
@@ -967,7 +1072,7 @@ section {
 <p class="cover-r">(주) 플랜더</p>
 </section>
 </div>
-<div class="frame" data-n="18" hidden>
+<div class="frame" data-n="20" hidden>
 <section id="price-allinone">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1039,10 +1144,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
-<p class="pg">18</p>
+<p class="pg">20</p>
 </section>
 </div>
-<div class="frame" data-n="19" hidden>
+<div class="frame" data-n="21" hidden>
 <section id="price-xhs">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1051,42 +1156,47 @@ section {
 <p class="kicker">08 요금 · 샤오홍슈</p>
 <h2 class="title">샤오홍슈 상품</h2>
 </div>
-<p class="lead">체험단, 팸투어, 왕홍투어, 공식 계정 등록</p>
+<p class="lead">체험단, 팸투어, 왕홍투어, 공식 계정 등록, 광고 집행</p>
 </div>
 <div class="rows">
-<div class="r">
+<div class="r" style="height:108px">
 <div class="rn"><p class="strong">샤오홍슈 체험단</p><p class="chip">팔로워 1천 이상</p></div>
 <p class="rd">체험단 10팀, 사진과 영상</p>
 <div class="pr"><p class="num">1,000,000</p><p class="won">원</p></div>
 </div>
-<div class="r">
+<div class="r" style="height:108px">
 <div class="rn"><p class="strong">샤오홍슈 체험단</p><p class="chip">팔로워 1만 이상</p></div>
 <p class="rd">체험단 10팀, 사진과 영상</p>
 <div class="pr"><p class="num">3,000,000</p><p class="won">원</p></div>
 </div>
-<div class="r">
+<div class="r" style="height:108px">
 <div class="rn"><p class="strong">샤오홍슈 팸투어(4인)</p><p class="chip">팔로워 1만 이상</p></div>
 <p class="rd">체험단 1팀, 브이로그 방식 촬영, 4개 계정에 업로드<br>업체마다 20초부터 30초까지 촬영</p>
 <div class="pr"><p class="num">2,500,000</p><p class="won">원</p></div>
 </div>
-<div class="r">
+<div class="r" style="height:108px">
 <div class="rn"><p class="strong">샤오홍슈 왕홍투어</p><p class="chip">팔로워 20만 이상</p></div>
 <p class="rd">왕홍 1팀, 단독 촬영<br>브이로그 방식 촬영 선택 가능</p>
 <p class="nego">가격 협의</p>
 </div>
-<div class="r">
+<div class="r" style="height:108px">
 <div class="rn"><p class="strong">샤오홍슈 공식 계정</p><p class="chip-n">1년</p></div>
 <p class="rd">공식계정(블루 V) 계정 등록</p>
 <div class="pr"><p class="num">300,000</p><p class="won">원</p></div>
+</div>
+<div class="r" style="height:108px">
+<div class="rn"><p class="strong">샤오홍슈 광고 집행</p><p class="chip-n">푸공잉·슈탸오·쥐광</p></div>
+<p class="rd">공식 협업, 게시물 부스팅, 피드·검색 광고 운영<br>광고 예산과 운영 범위에 따라 견적</p>
+<p class="nego">가격 협의</p>
 </div>
 <div class="hr"></div>
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도</p>
-<p class="pg">19</p>
+<p class="pg">21</p>
 </section>
 </div>
-<div class="frame" data-n="20" hidden>
+<div class="frame" data-n="22" hidden>
 <section id="price-dianping">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1127,10 +1237,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도</p>
-<p class="pg">20</p>
+<p class="pg">22</p>
 </section>
 </div>
-<div class="frame" data-n="21" hidden>
+<div class="frame" data-n="23" hidden>
 <section id="price-all">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1166,25 +1276,29 @@ section {
 <div class="card" style="padding:28px 33px">
 <p class="klabel">샤오홍슈</p>
 <div class="hr" style="margin-top:17px"></div>
-<div class="pl">
+<div class="pl" style="height:92px">
 <div class="pl-l"><p class="pn">체험단 10팀</p><p class="ps">팔로워 1천 이상</p></div>
 <p class="pp">1,000,000원</p>
 </div>
-<div class="pl">
+<div class="pl" style="height:92px">
 <div class="pl-l"><p class="pn">체험단 10팀</p><p class="ps">팔로워 1만 이상</p></div>
 <p class="pp">3,000,000원</p>
 </div>
-<div class="pl">
+<div class="pl" style="height:92px">
 <div class="pl-l"><p class="pn">팸투어(4인)</p><p class="ps">팔로워 1만 이상</p></div>
 <p class="pp">2,500,000원</p>
 </div>
-<div class="pl">
+<div class="pl" style="height:92px">
 <div class="pl-l"><p class="pn">왕홍투어</p><p class="ps">팔로워 20만 이상</p></div>
 <p class="pp">가격 협의</p>
 </div>
-<div class="pl" style="border-bottom:none">
+<div class="pl" style="height:92px">
 <div class="pl-l"><p class="pn">공식 계정 등록</p><p class="ps">1년</p></div>
 <p class="pp">300,000원</p>
+</div>
+<div class="pl" style="height:92px;border-bottom:none">
+<div class="pl-l"><p class="pn">광고 집행</p><p class="ps">푸공잉·슈탸오·쥐광</p></div>
+<p class="pp">가격 협의</p>
 </div>
 </div>
 <div class="card" style="padding:28px 33px">
@@ -1214,10 +1328,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도 · 올인원 서비스는 1회 요금 · 공식계정 관리는 1개월 기준</p>
-<p class="pg">21</p>
+<p class="pg">23</p>
 </section>
 </div>
-<div class="frame" data-n="22" hidden>
+<div class="frame" data-n="24" hidden>
 <section id="process">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국마케팅 서비스 소개서 2027</p>
@@ -1265,10 +1379,10 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">22</p>
+<p class="pg">24</p>
 </section>
 </div>
-<div class="frame" data-n="23" hidden>
+<div class="frame" data-n="25" hidden>
 <section id="closing">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-closing" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-closing)"/></svg>
 <img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
@@ -1293,7 +1407,7 @@ section {
 <nav class="bar" aria-label="슬라이드 이동">
 <span class="bar-title">루비AI 중국마케팅 서비스 소개서 2027</span>
 <button type="button" id="prev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-<span class="bar-count" id="count" aria-live="polite">01 / 23</span>
+<span class="bar-count" id="count" aria-live="polite">01 / 25</span>
 <button type="button" id="next" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
 </nav>
