@@ -1,5 +1,6 @@
 import { viewSourceRows } from "@/lib/view-sources";
 import type { Metadata } from "next";
+import { cache } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,10 +14,28 @@ import { ReviewReportView, type ReviewReportData } from "@/components/reports/Re
 
 // 토큰 링크 — 검색엔진 제외, 열 때마다 최신 수치
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "성과 리포트",
-  robots: { index: false, follow: false },
-};
+const ROBOTS = { index: false, follow: false };
+
+/** 같은 토큰을 세 RPC 에 묻는다 — 탭 제목(generateMetadata)과 본문이 한 요청에서 한 번만 읽도록 cache */
+const loadByToken = cache(async (token: string) => {
+  const supabase = getStaticSupabase();
+  // 같은 /r/<token> 주소를 캠페인 성과 리포트·결과 보고서(리뷰 링크 엑셀)·시딩 진행 현황이 나눠 쓴다 — 토큰은 모두 uuid
+  const [{ data }, { data: review }, { data: seeding }] = await Promise.all([
+    supabase.rpc("get_campaign_report", { p_token: token }),
+    supabase.rpc("get_review_report", { p_token: token }),
+    supabase.rpc("get_seeding_status", { p_token: token }),
+  ]);
+  return { report: data as Report | null, review: review as ReviewReportData | null, seeding: seeding as SeedingStatus | null };
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  if (/^[0-9a-f-]{36}$/.test(token)) {
+    const { report, review, seeding } = await loadByToken(token);
+    if (!report && !review && seeding) return { title: `${seeding.title} 진행 현황`, robots: ROBOTS };
+  }
+  return { title: "성과 리포트", robots: ROBOTS };
+}
 
 type Report = {
   campaign: {
@@ -93,17 +112,10 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   const { token } = await params;
   if (!/^[0-9a-f-]{36}$/.test(token)) notFound();
 
-  const supabase = getStaticSupabase();
-  // 같은 /r/<token> 주소를 캠페인 성과 리포트·결과 보고서(리뷰 링크 엑셀)·시딩 진행 현황이 나눠 쓴다 — 토큰은 모두 uuid
-  const [{ data }, { data: review }, { data: seeding }] = await Promise.all([
-    supabase.rpc("get_campaign_report", { p_token: token }),
-    supabase.rpc("get_review_report", { p_token: token }),
-    supabase.rpc("get_seeding_status", { p_token: token }),
-  ]);
-  const report = data as Report | null;
+  const { report, review, seeding } = await loadByToken(token);
   if (!report) {
-    if (review) return <ReviewReportView data={review as ReviewReportData} />;
-    if (seeding) return <SeedingStatusView data={seeding as SeedingStatus} />;
+    if (review) return <ReviewReportView data={review} />;
+    if (seeding) return <SeedingStatusView data={seeding} />;
     notFound();
   }
 
