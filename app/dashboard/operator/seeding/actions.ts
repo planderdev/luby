@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dbErrorWith } from "@/lib/db-errors";
 import { asUuid } from "@/lib/query-params";
 import { normalizeHandle, type SeedingImportRow } from "@/lib/seeding/import";
-import { COMMON_DEFAULTS, COMMON_FIELDS, SEEDING_MESSAGES } from "@/lib/seeding/messages";
+import { COMMON_DEFAULTS, COMMON_FIELDS, CUSTOM_ID, SEEDING_MESSAGES, type CustomTemplate } from "@/lib/seeding/messages";
 import type { Json } from "@/lib/database.types";
 import type { SeedingAccount, SeedingBoard } from "@/lib/seeding/types";
 
@@ -45,17 +45,31 @@ export type BoardPatch = {
   rotate?: boolean;
   common?: { key: string; value: string };
   copy?: { key: string; value: string };
+  /** 새 멘트 추가·수정(같은 id 면 수정) 또는 삭제 */
+  template?: { op: "upsert"; value: CustomTemplate } | { op: "delete"; id: string };
 };
 const COPY_KEYS = new Set(SEEDING_MESSAGES.flatMap((m) => (m.paidText ? [`${m.id}-paid`, `${m.id}-trial`] : [m.id])));
 
-export async function updateSeedingBoard(boardId: string, patch: BoardPatch): Promise<{ ok: true; board: Pick<SeedingBoard, "token" | "is_public" | "common" | "copies"> } | Fail> {
+type BoardFields = Pick<SeedingBoard, "token" | "is_public" | "common" | "copies" | "templates">;
+function cleanTemplate(t: CustomTemplate): CustomTemplate | string {
+  if (!t || !CUSTOM_ID.test(t.id)) return "멘트를 찾을 수 없습니다.";
+  const when = String(t.when ?? "").trim().slice(0, 60), text = String(t.text ?? "").trim().slice(0, 4000);
+  if (!when) return "언제 보내는 멘트인지 적어 주세요.";
+  if (!text) return "멘트 내용을 적어 주세요.";
+  if (!Number.isInteger(t.step) || t.step < 0 || t.step > 6) return "단계를 골라 주세요.";
+  const kind = t.kind === "paid" || t.kind === "trial" ? t.kind : "both";
+  const wait = Number.isInteger(t.wait) && t.wait >= 0 && t.wait <= 60 ? t.wait : 0;
+  return { id: t.id, step: t.step, kind, when, hint: String(t.hint ?? "").trim().slice(0, 60), wait, text };
+}
+
+export async function updateSeedingBoard(boardId: string, patch: BoardPatch): Promise<{ ok: true; board: BoardFields } | Fail> {
   const g = await guard();
   if (!g.ok) return g;
   const id = asUuid(boardId);
   if (!id) return { ok: false, error: "보드를 찾을 수 없습니다." };
-  const { data: cur } = await g.supabase.from("seeding_boards").select("common, copies").eq("id", id).maybeSingle();
+  const { data: cur } = await g.supabase.from("seeding_boards").select("common, copies, templates").eq("id", id).maybeSingle();
   if (!cur) return { ok: false, error: "보드를 찾을 수 없습니다." };
-  const next: { is_public?: boolean; token?: string; common?: Json; copies?: Json } = {};
+  const next: { is_public?: boolean; token?: string; common?: Json; copies?: Json; templates?: Json } = {};
   if (typeof patch.is_public === "boolean") next.is_public = patch.is_public;
   if (patch.rotate) next.token = crypto.randomUUID();
   if (patch.common && COMMON_FIELDS.some((f) => f.key === patch.common!.key))
@@ -67,10 +81,23 @@ export async function updateSeedingBoard(boardId: string, patch: BoardPatch): Pr
     else delete copies[patch.copy.key];
     next.copies = copies;
   }
+  if (patch.template) {
+    const list = ((cur.templates as CustomTemplate[] | null) ?? []).filter((t) => t && CUSTOM_ID.test(t.id));
+    if (patch.template.op === "delete") {
+      const del = patch.template.id;
+      next.templates = list.filter((t) => t.id !== del);
+    } else {
+      const t = cleanTemplate(patch.template.value);
+      if (typeof t === "string") return { ok: false, error: t };
+      const at = list.findIndex((x) => x.id === t.id);
+      if (at < 0 && list.length >= 60) return { ok: false, error: "새 멘트는 60개까지 만들 수 있습니다." };
+      next.templates = at < 0 ? [...list, t] : list.map((x, i) => (i === at ? t : x));
+    }
+  }
   if (Object.keys(next).length === 0) return { ok: false, error: "바꿀 내용이 없습니다." };
-  const { data, error } = await g.supabase.from("seeding_boards").update(next).eq("id", id).select("token, is_public, common, copies").single();
+  const { data, error } = await g.supabase.from("seeding_boards").update(next).eq("id", id).select("token, is_public, common, copies, templates").single();
   if (error) return { ok: false, error: dbErrorWith("저장하지 못했습니다", error) };
-  return { ok: true, board: data as Pick<SeedingBoard, "token" | "is_public" | "common" | "copies"> };
+  return { ok: true, board: data as unknown as BoardFields };
 }
 
 export type AccountPatch = {
@@ -106,7 +133,7 @@ export async function updateSeedingAccount(accountId: string, patch: AccountPatc
   if (patch.hold !== undefined) next.hold = patch.hold === "보류" || patch.hold === "거절" ? patch.hold : null;
   if (typeof patch.is_paid === "boolean") next.is_paid = patch.is_paid;
   if (patch.followers !== undefined) next.followers = patch.followers != null && Number.isInteger(patch.followers) && patch.followers >= 0 && patch.followers < 2e9 ? patch.followers : null;
-  if (patch.sent && SEEDING_MESSAGES.some((m) => m.id === patch.sent!.id) && DATE.test(patch.sent.date)) next.sent = { ...(cur.sent as object), [patch.sent.id]: patch.sent.date };
+  if (patch.sent && (SEEDING_MESSAGES.some((m) => m.id === patch.sent!.id) || CUSTOM_ID.test(patch.sent.id)) && DATE.test(patch.sent.date)) next.sent = { ...(cur.sent as object), [patch.sent.id]: patch.sent.date };
   const checks = { ...(cur.checks as Record<string, boolean>) };
   if (patch.check && /^[0-6]-[0-9]$/.test(patch.check.key)) checks[patch.check.key] = !!patch.check.on;
   if (patch.sent?.id === "s1-offer") checks["0-0"] = true;

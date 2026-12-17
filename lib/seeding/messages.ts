@@ -46,6 +46,8 @@ export type SeedingMessage = {
   text?: string;
   paidText?: string;
   trialText?: string;
+  /** 보드에서 새로 만든 멘트 */
+  custom?: boolean;
 };
 export const SEEDING_MESSAGES: SeedingMessage[] = [
  { id: "s1-offer", step: 0, kind: "both", when: "첫 연락", hint: "계정마다 문안이 다릅니다", wait: 3, offer: true},
@@ -165,9 +167,16 @@ export const COMMON_FIELDS: { key: string; placeholder: string; help: string }[]
 ];
 export const COMMON_DEFAULTS: Record<string, string> = { "보내는 사람": "루비", "스토리 구성": "링크 스토리 1컷" };
 
+/** 보드에서 새로 만든 멘트(seeding_boards.templates). 기본 멘트와 같은 자리에 함께 보인다 */
+export type CustomTemplate = { id: string; step: number; kind: SeedingKind | "both"; when: string; hint: string; wait: number; text: string };
+export const CUSTOM_ID = /^c-[a-z0-9]{6,24}$/;
+export const fromCustom = (t: CustomTemplate): SeedingMessage => ({
+  id: t.id, step: t.step, kind: t.kind, when: t.when, hint: t.hint || undefined, wait: t.wait, situational: true, text: t.text, custom: true,
+});
+
 export const copyKey = (m: SeedingMessage, kind: SeedingKind) => (m.paidText ? `${m.id}-${kind}` : m.id);
-export const messagesFor = (step: number, kind: SeedingKind) =>
-  SEEDING_MESSAGES.filter((m) => m.step === step && (m.kind === "both" || m.kind === kind));
+export const messagesFor = (step: number, kind: SeedingKind, templates: CustomTemplate[] = []) =>
+  [...SEEDING_MESSAGES, ...templates.map(fromCustom)].filter((m) => m.step === step && (m.kind === "both" || m.kind === kind));
 export const defaultText = (m: SeedingMessage, kind: SeedingKind) => m.text ?? (kind === "paid" ? m.paidText : m.trialText) ?? "";
 
 /** 멘트를 글자와 빈칸으로 나눈다. 값이 없는 칸은 { blank } 로 남는다 */

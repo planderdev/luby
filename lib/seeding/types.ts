@@ -26,6 +26,8 @@ export type SeedingAccount = {
   memo: string;
   updated_at: string;
 };
+import type { CustomTemplate } from "./messages";
+
 export type SeedingBoard = {
   id: string;
   token: string;
@@ -34,6 +36,7 @@ export type SeedingBoard = {
   is_public: boolean;
   common: Record<string, string>;
   copies: Record<string, string>;
+  templates: CustomTemplate[];
 };
 /** get_seeding_status(p_token) 응답 — 광고주에게 나가는 전부 */
 export type SeedingStatus = {

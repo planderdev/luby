@@ -12,7 +12,7 @@ import type { SeedingAccount, SeedingBoard } from "@/lib/seeding/types";
 type Fail = { ok: false; error: string };
 export type SeedingActions = {
   updateAccount: (id: string, patch: AccountPatch) => Promise<{ ok: true; account: SeedingAccount } | Fail>;
-  updateBoard: (id: string, patch: BoardPatch) => Promise<{ ok: true; board: Pick<SeedingBoard, "token" | "is_public" | "common" | "copies"> } | Fail>;
+  updateBoard: (id: string, patch: BoardPatch) => Promise<{ ok: true; board: Pick<SeedingBoard, "token" | "is_public" | "common" | "copies" | "templates"> } | Fail>;
   addAccounts: (id: string, rows: SeedingImportRow[]) => Promise<{ ok: true; added: SeedingAccount[]; existing: number } | Fail>;
   deleteAccount: (id: string) => Promise<{ ok: true } | Fail>;
 };
@@ -98,7 +98,11 @@ export function SeedingBoardView({ board: board0, accounts: accounts0, today, si
         const wait = (k === "paid" && m.paidWait) || m.wait;
         return saveAccount(a.id, { sent: { id: m.id, date: today }, next_contact: wait ? addDays(today, wait) : null });
       } : undefined}
-      onCopySave={(value) => saveBoard({ copy: { key: copyKey(m, k), value } })} />
+      onCopySave={(value) => {
+        if (!m.custom) return saveBoard({ copy: { key: copyKey(m, k), value } });
+        const t = board.templates.find((x) => x.id === m.id);
+        return t && value ? saveBoard({ template: { op: "upsert", value: { ...t, text: value } } }) : Promise.resolve(false);
+      }} />
   );
 
   return (
@@ -156,7 +160,7 @@ export function SeedingBoardView({ board: board0, accounts: accounts0, today, si
                   <h3 className="mt-3 text-xs font-semibold">다음 단계로</h3>
                   <p className="mt-1 break-keep text-sm text-muted-foreground">{info.next}</p>
                 </div>
-                <div className="grid max-w-2xl gap-5">{messagesFor(i, kind).map((m) => card(m, kind))}</div>
+                <div className="grid max-w-2xl gap-5">{messagesFor(i, kind, board.templates).map((m) => card(m, kind))}</div>
               </section>
             );
           })}
@@ -211,7 +215,7 @@ export function SeedingBoardView({ board: board0, accounts: accounts0, today, si
           ) : current ? (
             <AccountDetail key={current.id} a={current} save={(p) => saveAccount(current.id, p)} back={() => setSelected(null)}
               remove={async () => { if (await run(() => actions.deleteAccount(current.id))) { setAccounts((l) => l.filter((x) => x.id !== current.id)); setSelected(null); } }}
-              messages={current.step < 7 ? messagesFor(current.step, kindOf(current)).map((m) => card(m, kindOf(current), current)) : null} />
+              messages={current.step < 7 ? messagesFor(current.step, kindOf(current), board.templates).map((m) => card(m, kindOf(current), current)) : null} />
           ) : (
             <p className="hidden rounded-3xl bg-muted p-12 text-center text-sm text-muted-foreground lg:block">왼쪽에서 계정을 고르세요</p>
           )}
@@ -243,7 +247,7 @@ function MessageCard({ m, kind, account: a, board, today, example, onSent, onCop
   onSent?: () => Promise<boolean>; onCopySave: (value: string) => Promise<boolean>;
 }) {
   const key = copyKey(m, kind);
-  const text = m.offer ? (a ?? example)?.offer_text ?? "" : board.copies[key] ?? defaultText(m, kind);
+  const text = m.offer ? (a ?? example)?.offer_text ?? "" : (!m.custom && board.copies[key]) || defaultText(m, kind);
   const [draft, setDraft] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const parts = fillMessage(text, {
@@ -268,7 +272,7 @@ function MessageCard({ m, kind, account: a, board, today, example, onSent, onCop
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button type="button" className={solid} disabled={!draft.trim()} onClick={async () => { if (await onCopySave(draft)) setDraft(null); }}>이 멘트로 저장</button>
             <button type="button" className={btn} onClick={() => setDraft(null)}>취소</button>
-            {board.copies[key] && <button type="button" className="text-xs text-muted-foreground underline underline-offset-4" onClick={async () => { if (await onCopySave("")) setDraft(null); }}>처음 멘트로 되돌리기</button>}
+            {!m.custom && board.copies[key] && <button type="button" className="text-xs text-muted-foreground underline underline-offset-4" onClick={async () => { if (await onCopySave("")) setDraft(null); }}>처음 멘트로 되돌리기</button>}
             <span className="text-xs text-muted-foreground">{"{이름}"}처럼 중괄호로 묶은 말은 자동으로 채워져요</span>
           </div>
         </>
@@ -318,6 +322,12 @@ function AccountDetail({ a, save, remove, back, messages }: {
         </div>
       </div>
       {a.care && <p className="break-keep rounded-2xl bg-warning-soft px-4 py-2.5 text-sm text-warning">확인할 점: {a.care}</p>}
+      {(a.sent["form-ship"] || a.sent["form-settle"]) && (
+        <p className="flex flex-wrap gap-2 text-sm">
+          {a.sent["form-ship"] && <span className="rounded-full bg-success-soft px-3 py-1 text-success">배송 정보 양식 받음 {day(a.sent["form-ship"])}</span>}
+          {a.sent["form-settle"] && <span className="rounded-full bg-success-soft px-3 py-1 text-success">정산 정보 양식 받음 {day(a.sent["form-settle"])}</span>}
+        </p>
+      )}
       <Panel title={a.step > 6 ? "모든 단계를 마쳤어요" : `${a.step + 1}단계 ${SEEDING_STEPS[a.step]}`}>
         {a.step < 7 && (
           <div className="flex flex-wrap gap-2">

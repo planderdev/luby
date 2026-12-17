@@ -1743,6 +1743,7 @@ export type Database = {
           id: string
           is_public: boolean
           owner_id: string | null
+          templates: Json
           title: string
           token: string
           updated_at: string
@@ -1755,6 +1756,7 @@ export type Database = {
           id?: string
           is_public?: boolean
           owner_id?: string | null
+          templates?: Json
           title: string
           token?: string
           updated_at?: string
@@ -1767,6 +1769,7 @@ export type Database = {
           id?: string
           is_public?: boolean
           owner_id?: string | null
+          templates?: Json
           title?: string
           token?: string
           updated_at?: string
