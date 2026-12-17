@@ -1038,11 +1038,11 @@ section {
 <div class="stack">
 <div class="season">
 <div class="axis"></div>
-<div class="peak" style="left:154px;width:139px"></div>
-<div class="sea" style="left:93px">
+<div class="peak" style="left:220px;width:66px"></div>
+<div class="sea" style="left:123px">
 <p class="sea-chip">콘텐츠 채우기</p>
 <h3 class="ct" style="margin-top:10px">춘절</h3>
-<p class="sea-d">1월에서 2월</p>
+<p class="sea-d">2월</p>
 </div>
 <div class="peak" style="left:597px;width:67px"></div>
 <div class="sea" style="left:500px">
@@ -1083,7 +1083,7 @@ section {
 </div>
 </div>
 <div class="foot-line"></div>
-<p class="foot">(주)플랜더 · 재계약률은 직전 시즌 고객 기준</p>
+<p class="foot">(주)플랜더 · 시즌 일정은 2027년 기준, 재계약률은 직전 시즌 고객 기준</p>
 <p class="pg">16</p>
 </section>
 </div>
