@@ -19,6 +19,7 @@ import {
   BarChart3,
   FileBarChart,
   ScrollText,
+  Sprout,
 } from "lucide-react";
 import type { UserRole } from "@/lib/supabase/queries";
 import { dashboardDict } from "@/lib/i18n/app/dashboard";
@@ -66,6 +67,7 @@ export const dashboardNav: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/campaigns", label: "캠페인 풀", short: "캠페인", icon: Megaphone },
     { href: "/dashboard/operator/campaigns", label: "캠페인 검수", short: "검수", icon: ShieldCheck, primary: true },
     { href: "/dashboard/reports", label: "결과 보고서", short: "보고서", icon: FileBarChart },
+    { href: "/dashboard/operator/seeding", label: "시딩 관리", short: "시딩", icon: Sprout },
     { href: "/dashboard/operator/payments", label: "결제 내역", short: "결제", icon: CreditCard },
     { href: "/dashboard/operator/withdrawals", label: "정산 관리", short: "정산", icon: Banknote, primary: true },
     { href: "/dashboard/operator/stats", label: "통계", icon: BarChart3, primary: true },

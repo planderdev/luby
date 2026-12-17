@@ -7,6 +7,8 @@ import { ExternalLink } from "lucide-react";
 import { getStaticSupabase } from "@/lib/supabase/static";
 import { PrintButton } from "./PrintButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SeedingStatusView } from "@/components/seeding/SeedingStatusView";
+import type { SeedingStatus } from "@/lib/seeding/types";
 import { ReviewReportView, type ReviewReportData } from "@/components/reports/ReviewReportView";
 
 // 토큰 링크 — 검색엔진 제외, 열 때마다 최신 수치
@@ -92,14 +94,16 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   if (!/^[0-9a-f-]{36}$/.test(token)) notFound();
 
   const supabase = getStaticSupabase();
-  // 같은 /r/<token> 주소를 캠페인 성과 리포트와 결과 보고서(리뷰 링크 엑셀)가 나눠 쓴다 — 토큰은 둘 다 uuid
-  const [{ data }, { data: review }] = await Promise.all([
+  // 같은 /r/<token> 주소를 캠페인 성과 리포트·결과 보고서(리뷰 링크 엑셀)·시딩 진행 현황이 나눠 쓴다 — 토큰은 모두 uuid
+  const [{ data }, { data: review }, { data: seeding }] = await Promise.all([
     supabase.rpc("get_campaign_report", { p_token: token }),
     supabase.rpc("get_review_report", { p_token: token }),
+    supabase.rpc("get_seeding_status", { p_token: token }),
   ]);
   const report = data as Report | null;
   if (!report) {
     if (review) return <ReviewReportView data={review as ReviewReportData} />;
+    if (seeding) return <SeedingStatusView data={seeding as SeedingStatus} />;
     notFound();
   }
 

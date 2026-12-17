@@ -1639,6 +1639,148 @@ export type Database = {
           },
         ]
       }
+      seeding_accounts: {
+        Row: {
+          board_id: string
+          call_name: string
+          care: string
+          category: string
+          checks: Json
+          contact: string
+          created_at: string
+          fee: string
+          followers: number | null
+          handle: string
+          hold: string | null
+          id: string
+          is_paid: boolean
+          link_url: string
+          memo: string
+          name: string
+          next_contact: string | null
+          offer_text: string
+          post_date: string | null
+          post_url: string
+          price: string
+          sent: Json
+          ship_date: string | null
+          step: number
+          tracking: string
+          updated_at: string
+        }
+        Insert: {
+          board_id: string
+          call_name?: string
+          care?: string
+          category?: string
+          checks?: Json
+          contact?: string
+          created_at?: string
+          fee?: string
+          followers?: number | null
+          handle: string
+          hold?: string | null
+          id?: string
+          is_paid?: boolean
+          link_url?: string
+          memo?: string
+          name: string
+          next_contact?: string | null
+          offer_text?: string
+          post_date?: string | null
+          post_url?: string
+          price?: string
+          sent?: Json
+          ship_date?: string | null
+          step?: number
+          tracking?: string
+          updated_at?: string
+        }
+        Update: {
+          board_id?: string
+          call_name?: string
+          care?: string
+          category?: string
+          checks?: Json
+          contact?: string
+          created_at?: string
+          fee?: string
+          followers?: number | null
+          handle?: string
+          hold?: string | null
+          id?: string
+          is_paid?: boolean
+          link_url?: string
+          memo?: string
+          name?: string
+          next_contact?: string | null
+          offer_text?: string
+          post_date?: string | null
+          post_url?: string
+          price?: string
+          sent?: Json
+          ship_date?: string | null
+          step?: number
+          tracking?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seeding_accounts_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "seeding_boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seeding_boards: {
+        Row: {
+          business_name: string
+          common: Json
+          copies: Json
+          created_at: string
+          id: string
+          is_public: boolean
+          owner_id: string | null
+          title: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          business_name?: string
+          common?: Json
+          copies?: Json
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          owner_id?: string | null
+          title: string
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          common?: Json
+          copies?: Json
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          owner_id?: string | null
+          title?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seeding_boards_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       server_errors: {
         Row: {
           created_at: string
@@ -1990,6 +2132,10 @@ export type Database = {
         Returns: Json
       }
       get_review_report: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      get_seeding_status: {
         Args: { p_token: string }
         Returns: Json
       }
