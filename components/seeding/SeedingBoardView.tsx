@@ -326,6 +326,8 @@ function AccountDetail({ a, save, remove, back, messages }: {
         <p className="flex flex-wrap gap-2 text-sm">
           {a.sent["form-ship"] && <span className="rounded-full bg-success-soft px-3 py-1 text-success">배송 정보 양식 받음 {day(a.sent["form-ship"])}</span>}
           {a.sent["form-settle"] && <span className="rounded-full bg-success-soft px-3 py-1 text-success">정산 정보 양식 받음 {day(a.sent["form-settle"])}</span>}
+          {a.sent["luby-yes"] && <span className="rounded-full bg-success-soft px-3 py-1 text-success">루비 가입함 (본인 답)</span>}
+          {a.sent["luby-no"] && <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">루비 미가입 (본인 답)</span>}
         </p>
       )}
       <Panel title={a.step > 6 ? "모든 단계를 마쳤어요" : `${a.step + 1}단계 ${SEEDING_STEPS[a.step]}`}>
