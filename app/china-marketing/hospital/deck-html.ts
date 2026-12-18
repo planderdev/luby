@@ -1,6 +1,6 @@
-// 루비AI 중국 환자 마케팅 병원 제안서 2027 — 웹 덱(슬라이드 17장을 한 문서로 묶은 것).
+// 루비AI 중국 환자 마케팅 병원 제안서 2027 — 웹 덱(슬라이드 16장을 한 문서로 묶은 것).
 // 슬라이드 원본은 피그마 슬라이드(3KEJSfsaovYEVBN2Tnapkt)이고, 이 파일은 그 웹 사본이다.
-// 문구·요금을 고칠 때는 피그마와 이 파일을 함께 고친다. 이미지는 /china-marketing 덱과 같이 public/china-marketing/ 을 쓴다.
+// 문구·요금을 고칠 때는 피그마와 이 파일을 함께 고친다. 이미지는 /china-marketing 덱과 같이 public/china-marketing/ 을 쓴다(병원 예시 화면은 hospital-*.jpg).
 export const DECK_HTML = `<!doctype html>
 <html lang="ko">
 <head>
@@ -672,12 +672,12 @@ section {
 </div>
 <div class="card">
 <div class="phones">
-<img decoding="async" class="phone" src="/china-marketing/xhs-review-1.jpg" alt="샤오홍슈 체험단 게시물: 술집 앞에서 찍은 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-review-2.jpg" alt="샤오홍슈 체험단 게시물: 고깃집 식사 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-review-3.jpg" alt="샤오홍슈 체험단 게시물: 고깃집 테이블 사진">
-<img decoding="async" class="phone" src="/china-marketing/xhs-review-4.jpg" alt="샤오홍슈 체험단 게시물: 수중 체험 사진">
+<img decoding="async" class="phone" src="/china-marketing/hospital-review-1.jpg" alt="샤오홍슈 게시물 예시: 피부 관리를 받는 모습">
+<img decoding="async" class="phone" src="/china-marketing/hospital-review-2.jpg" alt="샤오홍슈 게시물 예시: 병원 로비와 상담 모습">
+<img decoding="async" class="phone" src="/china-marketing/hospital-review-3.jpg" alt="샤오홍슈 게시물 예시: 피부과 방문 기록">
+<img decoding="async" class="phone" src="/china-marketing/hospital-review-4.jpg" alt="샤오홍슈 게시물 예시: 시술 후 관리를 받는 모습">
 </div>
-<p class="small push">루비AI가 실제로 진행한 샤오홍슈 체험단 콘텐츠 · 음식점과 매장 사례</p>
+<p class="small push">샤오홍슈에 올라온 한국 병원 방문 콘텐츠 예시</p>
 </div>
 </div>
 <div class="foot-line"></div>
@@ -756,70 +756,27 @@ section {
 </div>
 <div class="card card-pk" style="flex:none;width:640px;flex-direction:row;justify-content:center;align-items:center;gap:36px">
 <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
-<img decoding="async" class="shot" src="/china-marketing/dianping-before.jpg" alt="꾸미기 전 따중디엔핑 매장 페이지: 사진 한 장과 기본 정보만 있음" style="width:250px;height:480px">
+<img decoding="async" class="shot" src="/china-marketing/hospital-dianping-before.jpg" alt="꾸미기 전 따중디엔핑 병원 페이지 예시: 기본 정보와 리뷰만 있음" style="width:250px;height:480px">
 <p class="chip-n" style="align-self:center">꾸미기 전</p>
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
-<img decoding="async" class="shot" src="/china-marketing/dianping-after.jpg" alt="꾸민 뒤 따중디엔핑 매장 페이지: 홍보 영상과 쿠폰이 보임" style="width:244px;height:480px">
+<img decoding="async" class="shot" src="/china-marketing/hospital-dianping-after.jpg" alt="꾸민 뒤 따중디엔핑 병원 페이지 예시: 대표 사진과 예약 상품이 보임" style="width:244px;height:480px">
 <p class="chip" style="align-self:center">꾸민 후</p>
 </div>
 </div>
 </div>
 <div class="foot-line"></div>
-<p class="foot">화면은 따중디엔핑 음식점 매장 페이지 예시이며, 전·후는 서로 다른 매장입니다.</p>
+<p class="foot">화면은 따중디엔핑 병원 페이지 예시이며, 전과 후는 서로 다른 병원입니다.</p>
 <p class="pg">10</p>
 </section>
 </div>
 <div class="frame" data-n="11" hidden>
-<section id="rank">
-<div class="strap-dot"></div>
-<p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
-<div class="head">
-<div class="head-l">
-<p class="kicker">07 실적</p>
-<h2 class="title">따중디엔핑 카테고리 1등</h2>
-</div>
-<p class="lead">함께한 매장 5곳이 카테고리 1등을<br>유지하고 있습니다.</p>
-</div>
-<div class="cols" style="gap:20px">
-<div class="card" style="padding:28px">
-<img decoding="async" class="shot" src="/china-marketing/rank-1.jpg" alt="소곰 제주공항점 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
-<p class="v" style="margin-top:18px">소곰(제주공항점)</p>
-<p class="chip" style="margin-top:9px">공항맛집 1등</p>
-</div>
-<div class="card" style="padding:28px">
-<img decoding="async" class="shot" src="/china-marketing/rank-2.jpg" alt="육가대표 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
-<p class="v" style="margin-top:18px">육가대표</p>
-<p class="chip" style="margin-top:9px">한우고깃집 1등</p>
-</div>
-<div class="card" style="padding:28px">
-<img decoding="async" class="shot" src="/china-marketing/rank-3.jpg" alt="수일통닭 남녕점 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
-<p class="v" style="margin-top:18px">수일통닭 남녕점</p>
-<p class="chip" style="margin-top:9px">치킨맛집 1등</p>
-</div>
-<div class="card" style="padding:28px">
-<img decoding="async" class="shot" src="/china-marketing/rank-4.jpg" alt="황금장어 황금한우 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
-<p class="v" style="margin-top:18px">황금장어 황금한우</p>
-<p class="chip" style="margin-top:9px">장어맛집 1등</p>
-</div>
-<div class="card" style="padding:28px">
-<img decoding="async" class="shot" src="/china-marketing/rank-5.jpg" alt="성산을본갈치 따중디엔핑 매장 페이지" style="align-self:center;width:240px;height:478px">
-<p class="v" style="margin-top:18px">성산을본갈치</p>
-<p class="chip" style="margin-top:9px">갈치맛집 1등</p>
-</div>
-</div>
-<div class="foot-line"></div>
-<p class="foot">(주)플랜더 운영 실적 · 따중디엔핑 음식점 카테고리 기준</p>
-<p class="pg">11</p>
-</section>
-</div>
-<div class="frame" data-n="12" hidden>
 <section id="team">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
 <div class="head">
 <div class="head-l">
-<p class="kicker">08 일하는 방식</p>
+<p class="kicker">07 일하는 방식</p>
 <h2 class="title">운영팀과 인플루언서가 <span class="pk">직접 실행합니다</span></h2>
 </div>
 <p class="lead">번역·대행 업체를 거치지 않습니다.</p>
@@ -863,16 +820,16 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">12</p>
+<p class="pg">11</p>
 </section>
 </div>
-<div class="frame" data-n="13" hidden>
+<div class="frame" data-n="12" hidden>
 <section id="assets">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
 <div class="head">
 <div class="head-l">
-<p class="kicker">09 자산</p>
+<p class="kicker">08 자산</p>
 <h2 class="title">계약이 끝나도 <span class="pk">병원에 남습니다</span></h2>
 </div>
 <p class="lead">쌓인 콘텐츠와 계정은<br>병원의 자산으로 남습니다.</p>
@@ -909,16 +866,16 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">(주) 플랜더</p>
-<p class="pg">13</p>
+<p class="pg">12</p>
 </section>
 </div>
-<div class="frame" data-n="14" hidden>
+<div class="frame" data-n="13" hidden>
 <section id="price">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
 <div class="head">
 <div class="head-l">
-<p class="kicker">10 요금</p>
+<p class="kicker">09 요금</p>
 <h2 class="title">병원 상품 단가</h2>
 </div>
 <p class="lead">모든 상품가격은 부가세 별도</p>
@@ -953,16 +910,16 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">모든 상품가격은 부가세 별도 · 2027 단가표 기준 · 공식계정 관리는 1개월 기준</p>
-<p class="pg">14</p>
+<p class="pg">13</p>
 </section>
 </div>
-<div class="frame" data-n="15" hidden>
+<div class="frame" data-n="14" hidden>
 <section id="roas">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
 <div class="head">
 <div class="head-l">
-<p class="kicker">11 기대 효과</p>
+<p class="kicker">10 기대 효과</p>
 <h2 class="title">6개월 860만 원, <span class="pk">환자 5명이면 회수</span></h2>
 </div>
 <p class="lead">병원의 실제 객단가와 전환율로<br>다시 계산해 드립니다.</p>
@@ -1023,16 +980,16 @@ section {
 </div>
 <div class="foot-line"></div>
 <p class="foot">금액은 부가세 별도 · 2027 단가표 기준 · 환자 수와 매출은 가정에 따른 계산 예시</p>
-<p class="pg">15</p>
+<p class="pg">14</p>
 </section>
 </div>
-<div class="frame" data-n="16" hidden>
+<div class="frame" data-n="15" hidden>
 <section id="process">
 <div class="strap-dot"></div>
 <p class="strap"><b class="w">루비AI</b> 중국 환자 마케팅 제안서 2027</p>
 <div class="head">
 <div class="head-l">
-<p class="kicker">12 진행 과정</p>
+<p class="kicker">11 진행 과정</p>
 <h2 class="title">진단부터 결과 공유까지, <span class="pk">한 팀이 맡습니다</span></h2>
 </div>
 <p class="lead">병원 상황에 맞춰<br>순서와 범위를 조정합니다.</p>
@@ -1065,25 +1022,25 @@ section {
 </div>
 <div class="step">
 <p class="numl">03</p>
-<div class="thumb"><img decoding="async" src="/china-marketing/dianping-after.jpg" alt="따중디엔핑 매장 페이지 예시"></div>
+<div class="thumb"><img decoding="async" src="/china-marketing/hospital-dianping-after.jpg" alt="따중디엔핑 병원 페이지 예시"></div>
 <p class="st">페이지 입점</p>
 <p class="sd">따중디엔핑<br>병원 페이지<br>등록·꾸미기</p>
 </div>
 <div class="step">
 <p class="numl">04</p>
-<div class="thumb"><img decoding="async" src="/china-marketing/xhs-content-1.jpg" alt="샤오홍슈 게시물 예시"></div>
+<div class="thumb"><img decoding="async" src="/china-marketing/hospital-review-3.jpg" alt="샤오홍슈 병원 방문 게시물 예시"></div>
 <p class="st">현지화 콘텐츠</p>
 <p class="sd">방문 촬영과<br>중국어 콘텐츠<br>제작</p>
 </div>
 <div class="step">
 <p class="numl">05</p>
-<div class="thumb"><img decoding="async" src="/china-marketing/xhs-review-2.jpg" alt="샤오홍슈 체험단 게시물 예시"></div>
+<div class="thumb"><img decoding="async" src="/china-marketing/hospital-review-2.jpg" alt="샤오홍슈 병원 방문 게시물 예시"></div>
 <p class="st">체험단 진행</p>
 <p class="sd">모집부터<br>업로드까지<br>관리</p>
 </div>
 <div class="step">
 <p class="numl">06</p>
-<div class="thumb"><img decoding="async" src="/china-marketing/rank-4.jpg" alt="따중디엔핑 리뷰 화면 예시"></div>
+<div class="thumb"><img decoding="async" src="/china-marketing/hospital-dianping-before.jpg" alt="따중디엔핑 병원 리뷰 화면 예시"></div>
 <p class="st">리뷰 관리</p>
 <p class="sd">따중디엔핑<br>리뷰와 별점<br>관리</p>
 </div>
@@ -1113,11 +1070,11 @@ section {
 </div>
 </div>
 <div class="foot-line"></div>
-<p class="foot">화면은 루비AI가 진행한 음식점·매장 사례와 예시 그림입니다</p>
-<p class="pg">16</p>
+<p class="foot">화면은 병원 페이지와 방문 콘텐츠 예시, 설명용 그림입니다</p>
+<p class="pg">15</p>
 </section>
 </div>
-<div class="frame" data-n="17" hidden>
+<div class="frame" data-n="16" hidden>
 <section id="closing">
 <svg class="bg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs><radialGradient id="glow-closing" cx="1635" cy="230" r="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EC4899" stop-opacity="0.24"/><stop offset="0.45" stop-color="#EC4899" stop-opacity="0.09"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#glow-closing)"/></svg>
 <img decoding="async" src="/china-marketing/logo-white.svg" alt="Luby" style="position:absolute;left:145px;top:104px;width:176px;height:56px;object-fit:contain">
@@ -1142,7 +1099,7 @@ section {
 <nav class="bar" aria-label="슬라이드 이동">
 <span class="bar-title">루비AI 중국 환자 마케팅 병원 제안서 2027</span>
 <button type="button" id="prev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-<span class="bar-count" id="count" aria-live="polite">01 / 17</span>
+<span class="bar-count" id="count" aria-live="polite">01 / 16</span>
 <button type="button" id="next" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
 </nav>
