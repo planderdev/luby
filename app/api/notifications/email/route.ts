@@ -63,7 +63,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ email: { sent: true, kind: "confirmation" } });
   }
 
-  // 연락 불가 광고주(메일 반송·한 번도 로그인 안 함)에게 처리할 일이 생기면 운영자에게 '[대신 확인]' 알림을 한 번 더 만든다.
+  // 발송 제외 도메인: @ruby-ai.kr(테스트 가상 주소), @luby.im(수신 MX 미설정 — 반송 방지. 수신함 개설 후 NOTIFY_SKIP_DOMAINS 에서 제거)
+  const skipDomains = (process.env.NOTIFY_SKIP_DOMAINS ?? "ruby-ai.kr,luby.im")
+    .split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
+  const domain = profile.email.split("@")[1]?.toLowerCase() ?? "";
+  const noMailbox = skipDomains.includes(domain);
+
+  // 연락 불가 광고주(메일 반송·한 번도 로그인 안 함·메일을 받지 못하는 내부 주소)에게 처리할 일이 생기면
+  // 운영자에게 '[대신 확인]' 알림을 한 번 더 만든다.
   // 수신 설정과 무관하게 판단한다 — 광고주가 메일을 꺼 둔 것이 아니라 아예 닿지 않는 경우다(2026-10-11).
   const suppression = await getSuppression(admin, profile.email);
   const relay = await relayForUnreachableAdvertiser(
@@ -78,6 +85,7 @@ export async function POST(request: Request) {
       link: payload.link ?? null,
       suppressed: !!suppression,
       demo: !!profile.is_demo,
+      noMailbox,
     },
     adminRelayDeps(admin),
   ).catch((e) => ({ relayed: 0, skipped: `relay error: ${e instanceof Error ? e.message : String(e)}` }));
@@ -109,11 +117,7 @@ export async function POST(request: Request) {
   if (!resendKey) {
     return NextResponse.json({ push, email: { skipped: true, reason: "RESEND_API_KEY not configured" } });
   }
-  // 발송 제외 도메인: @ruby-ai.kr(테스트 가상 주소), @luby.im(수신 MX 미설정 — 반송 방지. 수신함 개설 후 NOTIFY_SKIP_DOMAINS 에서 제거)
-  const skipDomains = (process.env.NOTIFY_SKIP_DOMAINS ?? "ruby-ai.kr,luby.im")
-    .split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
-  const domain = profile.email.split("@")[1]?.toLowerCase() ?? "";
-  if (skipDomains.includes(domain) || profile.is_demo) {
+  if (noMailbox || profile.is_demo) {
     return NextResponse.json({ push, relay, email: { skipped: true, reason: profile.is_demo ? "demo account" : `skip domain ${domain}` } });
   }
   // Resend 차단 목록(하드 바운스·스팸 신고)에 있는 주소는 보내도 'suppressed' 로 버려진다 — 한도만 쓰므로 건너뛴다

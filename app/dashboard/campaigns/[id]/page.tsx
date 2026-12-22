@@ -16,6 +16,7 @@ import { CancelCampaignButton } from "./CancelCampaignButton";
 import { ShareLinkButton } from "./ShareLinkButton";
 import { OperatorForceMatch } from "./OperatorForceMatch";
 import { OperatorWaitingApplicants } from "./OperatorWaitingApplicants";
+import { OperatorReviewOnBehalf } from "./OperatorReviewOnBehalf";
 import { AdjustOpenCampaign } from "./AdjustOpenCampaign";
 import type { ReportSummary } from "@/lib/ai/report-summary";
 import { Skeleton } from "@/components/dashboard/Skeleton";
@@ -461,6 +462,11 @@ export default async function CampaignDetailPage({
         </div>
       </div>
 
+      {isOperator && ["open", "closed", "completed"].includes(campaign.status) && (
+        <Suspense fallback={null}>
+          <OperatorReviewOnBehalf campaignId={id} pointAmount={campaign.point_amount} />
+        </Suspense>
+      )}
       {isOperator && ["open", "closed"].includes(campaign.status) && (
         <Suspense fallback={null}>
           <OperatorWaitingApplicants campaignId={id} alwaysOpen={campaign.always_open} recruitEnd={campaign.recruit_end} />

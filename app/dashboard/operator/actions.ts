@@ -198,6 +198,32 @@ export async function forceMatchCreators(campaignId: string, influencerIds: stri
 }
 
 /**
+ * 운영자: 제출 콘텐츠 대신 검수(승인·수정 요청).
+ * 운영자가 대신 등록했거나 광고주가 한 번도 로그인하지 않은 캠페인만 된다 — 범위·포인트 지급·운영 기록은
+ * DB 함수 operator_review_submission 이 다시 확인하고 처리한다.
+ */
+export async function reviewSubmissionOnBehalf(
+  campaignId: string,
+  submissionId: string,
+  decision: "approve" | "revision",
+  feedback?: string
+): Promise<{ ok: true; points: number } | { ok: false; error: string }> {
+  const guard = await ensureOperator();
+  if (!guard.ok) return { ok: false, error: guard.error };
+  const trimmed = (feedback ?? "").trim();
+  if (decision === "revision" && !trimmed) return { ok: false, error: "수정 요청 사유를 입력해 주세요." };
+  const { data, error } = await guard.supabase.rpc("operator_review_submission", {
+    p_submission_id: submissionId,
+    p_decision: decision,
+    p_feedback: decision === "revision" ? trimmed.slice(0, 1000) : null,
+  });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  revalidatePath(`/dashboard/campaigns/${campaignId}`);
+  revalidatePath("/dashboard/applications");
+  return { ok: true, points: Number((data as { points?: number } | null)?.points ?? 0) };
+}
+
+/**
  * 운영자: 회원 추가(초대). Supabase Admin API 로 계정 생성 + 초대 메일(비밀번호 설정 링크).
  * 역할별 메타데이터를 넣어 handle_new_user 트리거가 프로필/광고주·크리에이터 행을 생성한다.
  * 크리에이터는 운영자가 만든 것이므로 바로 승인. 초대 메일 발송이 실패해도 계정은 생성됨(비밀번호 재설정으로 안내 가능).

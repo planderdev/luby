@@ -14,6 +14,8 @@ export const AUDIT_ACTION_LABEL: Record<string, { label: string; tone: string }>
   campaign_status_changed: { label: "캠페인 상태 변경", tone: "bg-muted text-muted-foreground" },
   campaign_created_on_behalf: { label: "대행 등록", tone: "bg-accent-soft text-accent-ink" },
   force_match: { label: "강제 매칭", tone: "bg-accent-soft text-accent-ink" },
+  submission_approved_on_behalf: { label: "대신 검수 · 승인", tone: "bg-success-soft text-success" },
+  submission_revision_on_behalf: { label: "대신 검수 · 수정 요청", tone: "bg-warning-soft text-warning" },
   withdrawal_paid: { label: "정산 지급", tone: "bg-success-soft text-success" },
   withdrawal_rejected: { label: "정산 반려", tone: "bg-danger-soft text-danger" },
 };
@@ -24,6 +26,8 @@ const ymd = (iso: unknown) => (typeof iso === "string" && iso ? new Date(iso).to
 /** 작업별 한 줄 요약(없으면 빈 문자열) */
 export function auditExtra(action: string, meta: Record<string, unknown>): string {
   if (action === "force_match") return `${meta.assigned}명 배정${meta.note ? ` · ${meta.note}` : ""}`;
+  if (action === "submission_approved_on_behalf") return `${typeof meta.points === "number" ? meta.points.toLocaleString("ko-KR") : 0}P 지급 · ${meta.scope === "on_behalf" ? "대신 등록 캠페인" : "광고주 미로그인"}`;
+  if (action === "submission_revision_on_behalf") return meta.scope === "on_behalf" ? "대신 등록 캠페인" : "광고주 미로그인";
   if (action === "withdrawal_rejected" && meta.reason) return `사유: ${meta.reason}`;
   if (action === "plan_overridden") {
     const to = meta.to_tier === "free" ? "FREE" : `${TIER(meta.to_tier)}(${ymd(meta.to_expires)}${meta.to_expires ? "까지" : ""})`;

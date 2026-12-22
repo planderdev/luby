@@ -2177,6 +2177,14 @@ export type Database = {
         Args: { p_campaign_id: string; p_influencer_ids: string[]; p_note?: string | null }
         Returns: Json
       }
+      operator_review_scope: {
+        Args: { p_campaign_id: string }
+        Returns: string | null
+      }
+      operator_review_submission: {
+        Args: { p_submission_id: string; p_decision: string; p_feedback?: string | null }
+        Returns: Json
+      }
       operator_search_creators_for_campaign: {
         Args: { p_campaign_id: string; p_query?: string | null; p_limit?: number }
         Returns: { id: string; name: string; email: string; avatar_url: string | null; region_name: string | null; total_followers: number; categories: string; current_status: string | null }[]
