@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 /** 카드 문구 — ?lang=en|zh 면 제목·상호는 campaign_translations 번역본, 라벨은 여기 (2026-10-07 다국어) */
 const OG_UI: Record<Locale, { brand: string; closed: string; always: string; today: string; reward: (p: string) => string; free: (v: string) => string; perks: string; recruit: (n: number) => string; family: string; font: string }> = {
   ko: { brand: "루비AI 체험단 모집", closed: "모집 마감", always: "상시 모집", today: "오늘 마감", reward: (p) => `보상 ${p}`, free: (v) => `무료 체험 ${v}원 상당`, perks: "제공 혜택", recruit: (n) => `모집 ${n}명`, family: "Noto+Sans+KR", font: "NotoKR" },
-  en: { brand: "Luby AI campaign", closed: "Closed", always: "Always open", today: "Closes today", reward: (p) => `Reward ${p}`, free: (v) => `Free · worth ₩${v}`, perks: "Perks included", recruit: (n) => `${n} creators`, family: "Noto+Sans+KR", font: "NotoKR" },
+  en: { brand: "Luby AI campaign", closed: "Closed", always: "Always open", today: "Closes today", reward: (p) => `Reward ${p}`, free: (v) => `Free · worth ₩${v}`, perks: "Perks", recruit: (n) => `${n} creators`, family: "Noto+Sans+KR", font: "NotoKR" },
   zh: { brand: "Luby AI 体验活动", closed: "已截止", always: "长期招募", today: "今天截止", reward: (p) => `奖励 ${p}`, free: (v) => `免费体验 价值₩${v}`, perks: "提供福利", recruit: (n) => `招募 ${n} 人`, family: "Noto+Sans+SC", font: "NotoSC" },
 };
 
