@@ -3,7 +3,7 @@ import { fetchPublicCampaign } from "@/components/PublicCampaignView";
 import { getTranslationMap } from "@/lib/i18n/campaign-translations";
 import { parseAppLocale } from "@/lib/i18n/app-locale-shared";
 import { fetchUICatalog } from "@/lib/cache/ui-catalog";
-import { categoryLabel, regionLabel, promotionTypeLabel } from "@/lib/i18n/app/catalog";
+import { categoryLabel, regionLabel, promotionTypeLabel, isPurchaseType } from "@/lib/i18n/app/catalog";
 import type { Locale } from "@/lib/i18n/config";
 
 /** 카드 문구 — ?lang=en|zh 면 제목·상호는 campaign_translations 번역본, 라벨은 여기 (2026-10-07 다국어) */
@@ -97,8 +97,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     .join("  ·  ");
   const offerValue = (raw.offerings ?? []).reduce((sum, o) => sum + (o.estimated_value ?? 0), 0);
   // 영·중은 무료 체험 가치를 먼저(2026-10-12 결정). 포인트가 0 이면 한국어도 '보상 0P' 대신 체험 가치 → 없으면 '제공 혜택'
+  // 구매형은 크리에이터가 직접 구매하므로 '무료 체험'을 쓰지 않는다 — 보상 포인트(없으면 '제공 혜택')로 적는다
   const firstPill =
-    offerValue >= 1000 && (locale !== "ko" || c.point_amount <= 0)
+    offerValue >= 1000 && !isPurchaseType(c.promotion_type) && (locale !== "ko" || c.point_amount <= 0)
       ? ui.free(offerValue.toLocaleString("ko-KR"))
       : c.point_amount > 0
         ? ui.reward(fmtP(c.point_amount))

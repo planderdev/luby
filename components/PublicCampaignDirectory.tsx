@@ -13,7 +13,7 @@ import { getSiteUrl, SITE } from "@/lib/seo/site";
 import type { Locale } from "@/lib/i18n/config";
 import { publicCampaignDict, localePrefix } from "@/lib/i18n/public-campaign";
 import { fetchUICatalog } from "@/lib/cache/ui-catalog";
-import { categoryLabel, regionLabel, promotionTypeLabel } from "@/lib/i18n/app/catalog";
+import { categoryLabel, regionLabel, promotionTypeLabel, isPurchaseType } from "@/lib/i18n/app/catalog";
 import { PendingNavArea } from "@/components/dashboard/PendingNavArea";
 import { GuestOnly } from "@/components/public/GuestOnly";
 
@@ -210,13 +210,18 @@ export async function PublicCampaignDirectory({ locale, params }: { locale: Loca
                         </div>
                       )}
                       <div className="mt-auto flex items-center justify-between pt-4 text-xs">
-                        {locale !== "ko" && (c.offer_value ?? 0) >= 1000 ? (
+                        {/* 보상 표기 — 공유 카드(/api/og/campaign)와 같은 규칙.
+                            영·중은 무료 체험 가치를 먼저, 포인트가 0 이면 한국어도 '0P' 대신 체험 가치(없으면 '제공 혜택').
+                            구매형은 크리에이터가 직접 구매하므로 '무료 체험'을 쓰지 않는다(2026-12-22) */}
+                        {(c.offer_value ?? 0) >= 1000 && !isPurchaseType(c.promotion) && (locale !== "ko" || c.point_amount <= 0) ? (
                           <span className="inline-flex min-w-0 flex-col">
                             <span className="inline-flex items-center gap-1 font-semibold"><Gift className="size-3.5 text-accent-ink" /> {t.freeWorth((c.offer_value ?? 0).toLocaleString())}</span>
                             {c.point_amount > 0 && <span className="text-[11px] text-muted-foreground">{t.pointsPlus(c.point_amount.toLocaleString())}</span>}
                           </span>
-                        ) : (
+                        ) : c.point_amount > 0 ? (
                           <span className="inline-flex items-center gap-1 font-semibold"><Coins className="size-3.5 text-accent-ink" /> {c.point_amount.toLocaleString()}P</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-semibold"><Gift className="size-3.5 text-accent-ink" /> {t.benefit}</span>
                         )}
                         <span className="inline-flex items-center gap-1 text-muted-foreground"><Users className="size-3.5" /> {t.people(c.recruit_count)} · {t.applied(c.applied)}</span>
                       </div>

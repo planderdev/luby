@@ -17,7 +17,7 @@ import { getTranslationMap, getTranslationFor, getTranslatedLocales, translateCa
 import { EXTRA_CONTENT_LANGS, BASE_LANG_NATIVE, type ExtraContentLang } from "@/lib/i18n/content-langs";
 import { withLang } from "@/lib/i18n/app-locale-shared";
 import { fetchUICatalog } from "@/lib/cache/ui-catalog";
-import { categoryLabel, regionLabel, promotionTypeLabel } from "@/lib/i18n/app/catalog";
+import { categoryLabel, regionLabel, promotionTypeLabel, isPurchaseType } from "@/lib/i18n/app/catalog";
 
 // 공개 캠페인 페이지 — 로그인 없이 볼 수 있는 공유·SEO용. 데이터는 get_public_campaign() (민감정보 제외).
 
@@ -91,7 +91,13 @@ export async function buildPublicCampaignMetadata(id: string, locale: Locale, co
   const t = publicCampaignDict[locale];
   if (!c) return { title: locale === "ko" ? "캠페인을 찾을 수 없어요" : locale === "zh" ? "找不到该活动" : "Campaign not found", robots: { index: false } };
   const fmt = fmtFor(locale);
-  const desc = t.metaDesc(c.business_name, c.category?.name ?? "", c.recruit_count, c.point_amount > 0 ? `${c.point_amount.toLocaleString()}P` : t.metaReward, c.channels.join("/"), c.always_open ? t.metaAlways : t.metaUntil(fmt(c.recruit_end)));
+  // /en·/zh: 분야 이름은 공개 RPC 가 한국어로만 준다 — 본문과 같이 카탈로그로 바꿔 적는다(검색·공유 미리보기에 한국어가 섞이지 않게)
+  let categoryName = c.category?.name ?? "";
+  if (locale !== "ko" && categoryName) {
+    const k = (await fetchUICatalog()).categories.find((x) => x.name === categoryName);
+    if (k) categoryName = categoryLabel(k, locale);
+  }
+  const desc = t.metaDesc(c.business_name, categoryName, c.recruit_count, c.point_amount > 0 ? `${c.point_amount.toLocaleString()}P` : t.metaReward, c.channels.join("/"), c.always_open ? t.metaAlways : t.metaUntil(fmt(c.recruit_end)));
   const base = getSiteUrl();
   const url = contentLang ? `${base}/c/${c.id}/${contentLang.slug}` : `${base}${localePrefix(locale)}/c/${c.id}`;
   const have = new Set(await getTranslatedLocales(c.id));
@@ -328,8 +334,9 @@ export async function PublicCampaignView({ id, locale, contentLang }: { id: stri
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{t.applyBox}</div>
               {(() => {
                 // 영문·중문: 해외 크리에이터는 포인트 출금이 한국 계좌로만 가능 — 무료 체험 가치를 앞세운다(2026-10-12 사장님 결정)
+                // 구매형은 크리에이터가 직접 구매하는 방식이라 '무료 체험'이 아니다 — 포인트를 그대로 보여 준다(2026-12-22)
                 const offerValue = c.offerings.reduce((sum, o) => sum + (o.estimated_value ?? 0), 0);
-                if (locale !== "ko" && offerValue >= 1000) {
+                if (locale !== "ko" && offerValue >= 1000 && !isPurchaseType(c.promotion_type)) {
                   return (
                     <>
                       <div className="display mt-2 text-2xl font-semibold">{t.freeWorth(offerValue.toLocaleString())}</div>

@@ -17,14 +17,20 @@ const MUST_EXAMPLES: Record<string, string[]> = {
 };
 const MUST_FALLBACK = ["대표 상품·서비스", "실제 이용 장면", "가격", "위치·구매처", "브랜드 이름"];
 
-const AVOID_EXAMPLES = [
-  "다른 손님·직원 얼굴 노출",
-  "경쟁 브랜드 언급·비교",
-  "효능·효과 과장 표현",
-  "할인·가격 행사 언급",
-  "촬영 금지 구역 촬영",
-  "광고·협찬 표기 누락",
-];
+/**
+ * 체험 방식별 '피해야 할 것' 예시.
+ * 매장 전용 항목(다른 손님·직원 얼굴, 촬영 금지 구역)은 방문·이벤트형에만 보인다 — 배송·구매형 가이드에 섞여 들어가
+ * 제품 후기 미션에 '다른 손님 얼굴 노출 금지'가 적히던 일이 있었다(2026-12-21 구매형 캠페인).
+ * 구매형은 주문 화면을 찍게 되므로 주소·연락처가 드러나지 않게 하는 항목을 넣는다.
+ */
+const AVOID_STORE = ["다른 손님·직원 얼굴 노출", "경쟁 브랜드 언급·비교", "효능·효과 과장 표현", "할인·가격 행사 언급", "촬영 금지 구역 촬영", "광고·협찬 표기 누락"];
+const AVOID_PRODUCT = ["경쟁 브랜드 언급·비교", "효능·효과 과장 표현", "할인·가격 행사 언급", "광고·협찬 표기 누락"];
+const AVOID_EXAMPLES: Record<string, string[]> = {
+  visit: AVOID_STORE,
+  event: AVOID_STORE,
+  delivery: AVOID_PRODUCT,
+  service: ["주문 화면의 주소·연락처 노출", ...AVOID_PRODUCT],
+};
 
 /** 질문 3 — 꼭 담겼으면 하는 것과 피해야 할 것 */
 export function StepPoints({
@@ -38,6 +44,8 @@ export function StepPoints({
 }) {
   const slug = promotionTypes.find((p) => p.id === draft.promotion_type_id)?.slug ?? "";
   const mustExamples = MUST_EXAMPLES[slug] ?? MUST_FALLBACK;
+  // 직접 입력 예시도 방식에 맞춘다 — 제품 캠페인에 매장 예시(한강 뷰·주방)가 보이지 않게
+  const isProduct = slug === "delivery" || slug === "service";
 
   return (
     <div className="space-y-8">
@@ -52,16 +60,16 @@ export function StepPoints({
         examples={mustExamples}
         value={draft.guide.must_include}
         onChange={(v) => update("guide", { ...draft.guide, must_include: v })}
-        placeholder="직접 입력 — 예: 창가 자리에서 보이는 한강 뷰"
+        placeholder={isProduct ? "직접 입력 — 예: 패키지 뒷면 성분표" : "직접 입력 — 예: 창가 자리에서 보이는 한강 뷰"}
       />
 
       <PickList
         label="피해야 할 것"
         hint="촬영·표현에서 조심해야 하는 것 (없으면 비워두세요)"
-        examples={AVOID_EXAMPLES}
+        examples={AVOID_EXAMPLES[slug] ?? AVOID_STORE}
         value={draft.guide.avoid}
         onChange={(v) => update("guide", { ...draft.guide, avoid: v })}
-        placeholder="직접 입력 — 예: 주방 내부 촬영"
+        placeholder={isProduct ? "직접 입력 — 예: 다른 브랜드 제품과 함께 촬영" : "직접 입력 — 예: 주방 내부 촬영"}
       />
     </div>
   );

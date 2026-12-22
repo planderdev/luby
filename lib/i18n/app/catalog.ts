@@ -42,6 +42,17 @@ export function promotionTypeLabel(p: { slug?: string | null; name: string }, lo
   return hit?.[locale] ?? p.name;
 }
 
+/**
+ * 구매형(promotion_types.slug = service) 여부 — 크리에이터가 상품을 직접 구매하는 방식이다.
+ * 공개 RPC 는 진행 방식을 한국어 이름으로만 주므로 이름으로도 판별한다.
+ * 제공 내역 금액이 있어도 '무료 체험' 문구를 붙이면 안 되는 곳(공개 페이지·목록 카드·공유 카드)에서 쓴다.
+ */
+export function isPurchaseType(p: { slug?: string | null; name?: string | null } | string | null | undefined): boolean {
+  if (!p) return false;
+  if (typeof p === "string") return p === "service" || p === PROMOTION.service.ko;
+  return p.slug === "service" || p.name === PROMOTION.service.ko;
+}
+
 export function categoryLabel(c: { slug?: string | null; name: string }, locale: Locale): string {
   if (locale === "ko" || !c.slug) return c.name;
   return CATEGORY[c.slug]?.[locale] ?? c.name;
