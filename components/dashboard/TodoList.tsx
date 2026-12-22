@@ -46,7 +46,7 @@ export function TodoList({ items, title = "오늘 할 일", countText = (n: numb
           {emptyText}
         </div>
       ) : (
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {active.map((item) => {
             const tone = TONE[item.tone ?? "neutral"];
             return (

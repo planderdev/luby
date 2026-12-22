@@ -1,6 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Users, ShieldCheck, Banknote, Megaphone, MailWarning } from "lucide-react";
+import { ArrowRight, Users, ShieldCheck, Banknote, Megaphone, MailWarning, Hourglass } from "lucide-react";
 import { TodoList, type TodoItem } from "@/components/dashboard/TodoList";
+
+/** 광고주가 선정 기한을 넘기도록 답하지 않은 응모가 있는 캠페인 (operator_waiting_applications) */
+export type WaitingCampaign = {
+  campaignId: string;
+  title: string;
+  advertiserId: string;
+  advertiserName: string;
+  /** 광고주가 마지막으로 로그인한 지 며칠 — 한 번도 안 들어왔으면 null */
+  advertiserLastSeenDays: number | null;
+  waiting: number;
+  oldestWaitDays: number;
+};
+
+const lastSeenText = (days: number | null) => (days === null ? "접속 기록 없음" : days === 0 ? "오늘 접속" : `${days}일 전 접속`);
 
 export function OperatorOverview({
   name,
@@ -11,6 +25,7 @@ export function OperatorOverview({
   dormantCount = 0,
   noChannelCount = 0,
   unconfirmedCount = 0,
+  waitingCampaigns = [],
 }: {
   name: string;
   pendingUsersCount: number;
@@ -23,8 +38,11 @@ export function OperatorOverview({
   noChannelCount?: number;
   /** 이메일 미인증 승인 대기 크리에이터 수 — 로그인·승인이 불가하므로 처리 대기에서 제외, 인증 리마인더가 자동 발송 */
   unconfirmedCount?: number;
+  /** 선정 기한(응모·모집 마감 후 7일)을 넘긴 대기 응모가 있는 캠페인 — 오래 기다린 순 */
+  waitingCampaigns?: WaitingCampaign[];
 }) {
-  const totalPending = pendingUsersCount + pendingCampaignsCount + pendingWithdrawals + dormantCount;
+  const waitingTotal = waitingCampaigns.reduce((sum, w) => sum + w.waiting, 0);
+  const totalPending = pendingUsersCount + pendingCampaignsCount + pendingWithdrawals + dormantCount + waitingTotal;
 
   const todoItems: TodoItem[] = [
     {
@@ -56,6 +74,16 @@ export function OperatorOverview({
       cta: "정산하기",
       tone: "danger",
       icon: <Banknote className="size-5" />,
+    },
+    {
+      key: "waiting",
+      count: waitingTotal,
+      label: `응모 ${waitingTotal}건이 선정 기한을 넘겨 기다리고 있어요`,
+      hint: "광고주가 답하지 않는 캠페인이에요. 연락하거나 대신 선정해 주세요",
+      href: "#waiting-applications",
+      cta: "확인하기",
+      tone: "warning",
+      icon: <Hourglass className="size-5" />,
     },
     {
       key: "dormant",
@@ -97,6 +125,54 @@ export function OperatorOverview({
       </div>
 
       <TodoList items={todoItems} title="처리 대기" />
+
+      {waitingCampaigns.length > 0 && (
+        <section id="waiting-applications" className="mt-10 scroll-mt-24">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight">선정이 밀린 응모</h2>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              캠페인 {waitingCampaigns.length}개 · 응모 {waitingTotal}건
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            응모(기간 모집은 모집 마감) 뒤 7일이 지나도록 광고주가 선정하지 않은 응모예요. 광고주에게는 7일마다 선정 안내가 가고 있어요. 광고주에게 직접 연락하거나, 캠페인 화면의 운영자 강제 매칭으로 대신 선정할 수 있어요.
+          </p>
+          <ul className="mt-4 divide-y divide-border rounded-2xl glass-card">
+            {waitingCampaigns.map((w) => (
+              <li key={w.campaignId} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
+                <div className="min-w-0 flex-1 basis-64">
+                  <Link
+                    href={`/dashboard/campaigns/${w.campaignId}#operator-waiting`}
+                    className="block truncate text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    {w.title}
+                  </Link>
+                  <p className="mt-1 truncate text-xs text-muted-foreground">
+                    <Link href={`/dashboard/operator/users/${w.advertiserId}`} className="underline-offset-2 hover:text-foreground hover:underline">
+                      {w.advertiserName}
+                    </Link>
+                    {" · 광고주 "}
+                    {lastSeenText(w.advertiserLastSeenDays)}
+                  </p>
+                </div>
+                <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
+                  <div className="sm:text-right">
+                    <div className="text-sm font-semibold">응모 {w.waiting}건</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">최장 {w.oldestWaitDays}일째 대기</div>
+                  </div>
+                  <Link
+                    href={`/dashboard/campaigns/${w.campaignId}#operator-waiting`}
+                    className="group inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    캠페인 열기
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {(noChannelCount > 0 || unconfirmedCount > 0) && (
         <p className="mt-4 text-sm text-muted-foreground">

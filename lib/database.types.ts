@@ -2035,6 +2035,21 @@ export type Database = {
         Args: Record<string, never>
         Returns: { reviewable: number; no_channel: number; unconfirmed: number }[]
       }
+      operator_waiting_applications: {
+        Args: { p_min_days?: number }
+        Returns: {
+          campaign_id: string
+          title: string
+          status: string
+          always_open: boolean
+          advertiser_id: string
+          advertiser_name: string | null
+          advertiser_last_sign_in_at: string | null
+          waiting: number
+          oldest_wait_days: number
+          oldest_applied_at: string
+        }[]
+      }
       operator_locale_funnel: {
         Args: { p_days?: number }
         Returns: Json

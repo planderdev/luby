@@ -286,6 +286,7 @@ export default async function DashboardPage() {
     { count: pendingWithdrawals },
     { count: openCampaigns },
     { data: dormantCount },
+    { data: waitingRows },
   ] = await Promise.all([
     // 승인 대기 크리에이터 — 채널이 있어 검수 가능한 사람과 채널 미등록(검수 불가, 등록 안내 자동 발송) 분리
     supabase.rpc("pending_creator_counts"),
@@ -300,9 +301,23 @@ export default async function DashboardPage() {
     supabase.from("campaigns").select("id", { count: "exact", head: true }).eq("status", "open"),
     // 초대만 되고 한 번도 안 들어온 실계정 (데모 제외) — 재초대해야 살아나는 계정들
     supabase.rpc("operator_dormant_count"),
+    // 광고주가 선정 기한(응모·모집 마감 후 7일)을 넘기도록 답하지 않은 응모 — 캠페인별 (데모 제외)
+    supabase.rpc("operator_waiting_applications"),
   ]);
 
   const pendingCreators = pendingCreatorRows?.[0] ?? { reviewable: 0, no_channel: 0, unconfirmed: 0 };
+  const nowMs = Date.now();
+  const waitingCampaigns = (waitingRows ?? []).map((w) => ({
+    campaignId: w.campaign_id,
+    title: w.title,
+    advertiserId: w.advertiser_id,
+    advertiserName: w.advertiser_name ?? "광고주",
+    advertiserLastSeenDays: w.advertiser_last_sign_in_at
+      ? Math.max(0, Math.floor((nowMs - new Date(w.advertiser_last_sign_in_at).getTime()) / 864e5))
+      : null,
+    waiting: w.waiting,
+    oldestWaitDays: w.oldest_wait_days,
+  }));
 
   return (
     <OperatorOverview
@@ -314,6 +329,7 @@ export default async function DashboardPage() {
       pendingWithdrawals={pendingWithdrawals ?? 0}
       openCampaigns={openCampaigns ?? 0}
       dormantCount={dormantCount ?? 0}
+      waitingCampaigns={waitingCampaigns}
     />
   );
 }

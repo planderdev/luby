@@ -15,6 +15,7 @@ import { ExternalResultsPanel, type ExternalResultItem } from "./ExternalResults
 import { CancelCampaignButton } from "./CancelCampaignButton";
 import { ShareLinkButton } from "./ShareLinkButton";
 import { OperatorForceMatch } from "./OperatorForceMatch";
+import { OperatorWaitingApplicants } from "./OperatorWaitingApplicants";
 import { AdjustOpenCampaign } from "./AdjustOpenCampaign";
 import type { ReportSummary } from "@/lib/ai/report-summary";
 import { Skeleton } from "@/components/dashboard/Skeleton";
@@ -460,6 +461,11 @@ export default async function CampaignDetailPage({
         </div>
       </div>
 
+      {isOperator && ["open", "closed"].includes(campaign.status) && (
+        <Suspense fallback={null}>
+          <OperatorWaitingApplicants campaignId={id} alwaysOpen={campaign.always_open} recruitEnd={campaign.recruit_end} />
+        </Suspense>
+      )}
       {isOperator && <OperatorForceMatch campaignId={id} campaignStatus={campaign.status} />}
       {(isOwner || isOperator) && <ExternalResultsPanel campaignId={id} items={(externalResults ?? []) as ExternalResultItem[]} />}
 
