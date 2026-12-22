@@ -7,10 +7,10 @@ import { categoryLabel, regionLabel, promotionTypeLabel } from "@/lib/i18n/app/c
 import type { Locale } from "@/lib/i18n/config";
 
 /** 카드 문구 — ?lang=en|zh 면 제목·상호는 campaign_translations 번역본, 라벨은 여기 (2026-10-07 다국어) */
-const OG_UI: Record<Locale, { brand: string; closed: string; always: string; today: string; reward: (p: string) => string; free: (v: string) => string; recruit: (n: number) => string; family: string; font: string }> = {
-  ko: { brand: "루비AI 체험단 모집", closed: "모집 마감", always: "상시 모집", today: "오늘 마감", reward: (p) => `보상 ${p}`, free: (v) => `무료 체험 ${v}원 상당`, recruit: (n) => `모집 ${n}명`, family: "Noto+Sans+KR", font: "NotoKR" },
-  en: { brand: "Luby AI campaign", closed: "Closed", always: "Always open", today: "Closes today", reward: (p) => `Reward ${p}`, free: (v) => `Free · worth ₩${v}`, recruit: (n) => `${n} creators`, family: "Noto+Sans+KR", font: "NotoKR" },
-  zh: { brand: "Luby AI 体验活动", closed: "已截止", always: "长期招募", today: "今天截止", reward: (p) => `奖励 ${p}`, free: (v) => `免费体验 价值₩${v}`, recruit: (n) => `招募 ${n} 人`, family: "Noto+Sans+SC", font: "NotoSC" },
+const OG_UI: Record<Locale, { brand: string; closed: string; always: string; today: string; reward: (p: string) => string; free: (v: string) => string; perks: string; recruit: (n: number) => string; family: string; font: string }> = {
+  ko: { brand: "루비AI 체험단 모집", closed: "모집 마감", always: "상시 모집", today: "오늘 마감", reward: (p) => `보상 ${p}`, free: (v) => `무료 체험 ${v}원 상당`, perks: "제공 혜택", recruit: (n) => `모집 ${n}명`, family: "Noto+Sans+KR", font: "NotoKR" },
+  en: { brand: "Luby AI campaign", closed: "Closed", always: "Always open", today: "Closes today", reward: (p) => `Reward ${p}`, free: (v) => `Free · worth ₩${v}`, perks: "Perks included", recruit: (n) => `${n} creators`, family: "Noto+Sans+KR", font: "NotoKR" },
+  zh: { brand: "Luby AI 体验活动", closed: "已截止", always: "长期招募", today: "今天截止", reward: (p) => `奖励 ${p}`, free: (v) => `免费体验 价值₩${v}`, perks: "提供福利", recruit: (n) => `招募 ${n} 人`, family: "Noto+Sans+SC", font: "NotoSC" },
 };
 
 /**
@@ -38,6 +38,38 @@ async function loadFont(text: string, weight: 400 | 700, family = "Noto+Sans+KR"
 
 const fmtP = (n: number) => `${n.toLocaleString("ko-KR")}P`;
 
+const STORAGE_PUBLIC = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/`;
+const SATORI_IMAGE = /^image\/(png|jpeg|gif)\b/;
+
+async function fetchDataUri(url: string, headers?: Record<string, string>): Promise<string | null> {
+  try {
+    const r = await fetch(url, { headers, signal: AbortSignal.timeout(5000) });
+    const type = (r.headers.get("content-type") ?? "").split(";")[0].trim();
+    if (!r.ok || !SATORI_IMAGE.test(type)) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length === 0 || buf.length > 8 * 1024 * 1024) return null;
+    return `data:${type};base64,${buf.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 카드에 넣을 썸네일을 data URI 로 준비한다.
+ * satori(next/og)는 WebP·AVIF 를 읽지 못하는데, 업로드 화면(lib/image-resize.ts)은 썸네일을 WebP 로 줄여 올린다 —
+ * 그대로 <img src> 에 넣으면 오류 없이 사진 자리만 빈 상자로 나온다(2026-12-22 확인).
+ * 그래서 Supabase 공개 버킷 이미지는 자체 이미지 최적화(/_next/image)를 거쳐 받는다: Accept 가 JPEG 뿐이면
+ * WebP·AVIF 원본은 JPEG 로, PNG·JPEG 는 그 형식 그대로 폭 828px 로 줄어 온다(원본 PNG 수 MB → 수십 KB).
+ * 그 경로가 실패하면 원본을 직접 받고(PNG·JPEG·GIF 일 때만), 그것도 안 되면 썸네일 없는 카드로 그린다.
+ */
+async function loadThumb(url: string, origin: string): Promise<string | null> {
+  if (STORAGE_PUBLIC.length > 30 && url.startsWith(STORAGE_PUBLIC)) {
+    const optimized = await fetchDataUri(`${origin}/_next/image?url=${encodeURIComponent(url)}&w=828&q=75`, { Accept: "image/jpeg" });
+    if (optimized) return optimized;
+  }
+  return fetchDataUri(url);
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const raw = await fetchPublicCampaign(id);
@@ -64,20 +96,29 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     .filter(Boolean)
     .join("  ·  ");
   const offerValue = (raw.offerings ?? []).reduce((sum, o) => sum + (o.estimated_value ?? 0), 0);
-  const firstPill = locale !== "ko" && offerValue >= 1000 ? ui.free(offerValue.toLocaleString("ko-KR")) : ui.reward(fmtP(c.point_amount));
+  // 영·중은 무료 체험 가치를 먼저(2026-10-12 결정). 포인트가 0 이면 한국어도 '보상 0P' 대신 체험 가치 → 없으면 '제공 혜택'
+  const firstPill =
+    offerValue >= 1000 && (locale !== "ko" || c.point_amount <= 0)
+      ? ui.free(offerValue.toLocaleString("ko-KR"))
+      : c.point_amount > 0
+        ? ui.reward(fmtP(c.point_amount))
+        : ui.perks;
   const pillsFor = (withThumb: boolean) => [firstPill, ui.recruit(c.recruit_count), ...c.channels.slice(0, withThumb ? 2 : 3)];
   const pills = pillsFor(false);
   const title = c.title.length > 44 ? `${c.title.slice(0, 43)}…` : c.title;
 
   // 서브셋에 들어갈 글자만 모아 폰트 요청 (작게 유지)
   const text = [title, c.business_name, meta, status, ...pills, ui.brand, "luby.im"].join("");
-  const [bold, regular] = await Promise.all([loadFont(text, 700, ui.family), loadFont(text, 400, ui.family)]);
+  const thumbUrl = c.thumbnail_url && /^https?:\/\//.test(c.thumbnail_url) ? c.thumbnail_url : null;
+  const [bold, regular, thumb] = await Promise.all([
+    loadFont(text, 700, ui.family),
+    loadFont(text, 400, ui.family),
+    thumbUrl ? loadThumb(thumbUrl, new URL(req.url).origin) : null,
+  ]);
   const fonts = [
     ...(bold ? [{ name: ui.font, data: bold, weight: 700 as const, style: "normal" as const }] : []),
     ...(regular ? [{ name: ui.font, data: regular, weight: 400 as const, style: "normal" as const }] : []),
   ];
-
-  const thumb = c.thumbnail_url && /^https?:\/\//.test(c.thumbnail_url) ? c.thumbnail_url : null;
 
   const card = (withThumb: boolean) => (
     <div
@@ -131,7 +172,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   try {
     return new ImageResponse(card(!!thumb), { width: 1200, height: 630, fonts, headers: FALLBACK_HEADERS });
   } catch {
-    // 원격 썸네일 로드 실패 등 → 썸네일 없는 카드로 재시도
+    // 썸네일 디코드 실패 등 → 썸네일 없는 카드로 재시도
     return new ImageResponse(card(false), { width: 1200, height: 630, fonts, headers: FALLBACK_HEADERS });
   }
 }
