@@ -2290,6 +2290,10 @@ export type Database = {
         Args: { p_application_id: string }
         Returns: boolean
       }
+      mark_notifications_read: {
+        Args: { p_id?: string; p_link?: string; p_path?: string; p_type?: string }
+        Returns: number
+      }
       mark_thread_read: {
         Args: { p_application_id: string }
         Returns: undefined

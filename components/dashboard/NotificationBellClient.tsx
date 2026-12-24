@@ -7,17 +7,25 @@ import { Bell, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { dashboardDict } from "@/lib/i18n/app/dashboard";
 import { localizeNotification } from "@/lib/notifications/localize";
+import { NOTIFICATIONS_CHANGED, isAutoReadPath, markNotificationsRead, markNotificationsReadForPath } from "@/lib/notifications/read";
 import type { Locale } from "@/lib/i18n/config";
 
 type Toast = { id: string; title: string; body: string | null; link: string | null };
 
 const TOAST_MS = 7000;
 const MAX_TOASTS = 3;
+const REFETCH_DEBOUNCE_MS = 300;
+
+// 레이아웃이 벨을 두 번(모바일·데스크톱) 렌더하므로, 같은 화면 이동에 읽음 처리를 한 번만 보내게 모듈 단위로 기억한다
+let lastAutoRead = { path: "", at: 0 };
 
 /**
  * 헤더 알림 벨 (클라이언트) — Supabase Realtime 으로 notifications 변경을 구독해
  * 배지를 즉시 갱신하고, 새 알림은 우하단 토스트로 띄운다.
  * 초기 카운트는 서버 컴포넌트(NotificationBell)가 넘긴다.
+ *
+ * 읽음 처리(2026-12-24): 알림이 가리키는 화면을 열면 그 알림은 읽은 것으로 본다. 화면을 옮길 때마다
+ * 안 읽은 알림이 있으면 지금 경로를 가리키는 알림을 읽음 처리한다(알림 목록 화면 자체는 제외).
  */
 export function NotificationBellClient({ userId, initialUnread, locale = "ko" }: { userId: string; initialUnread: number; locale?: Locale }) {
   const t = dashboardDict[locale].notifications;
@@ -35,6 +43,10 @@ export function NotificationBellClient({ userId, initialUnread, locale = "ko" }:
   // 서버가 새 카운트를 넘기면(네비게이션·refresh) 동기화
   useEffect(() => setUnread(initialUnread), [initialUnread]);
 
+  // 화면 이동 때 읽을 최신 미읽음 수 (이동 effect 가 숫자 변화마다 다시 돌지 않도록 ref 로)
+  const unreadRef = useRef(initialUnread);
+  useEffect(() => { unreadRef.current = unread; }, [unread]);
+
   const dismiss = useCallback((id: string) => {
     setToasts((t) => t.filter((x) => x.id !== id));
     const timer = timers.current.get(id);
@@ -51,6 +63,34 @@ export function NotificationBellClient({ userId, initialUnread, locale = "ko" }:
       .is("read_at", null);
     if (typeof count === "number") setUnread(count);
   }, [userId]);
+
+  // 한꺼번에 수백 건이 읽음 처리되면 UPDATE 이벤트도 그만큼 오므로 묶어서 한 번만 다시 센다
+  const refetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleRefetch = useCallback(() => {
+    if (refetchTimer.current) clearTimeout(refetchTimer.current);
+    refetchTimer.current = setTimeout(() => {
+      refetchTimer.current = null;
+      void refetchCount();
+    }, REFETCH_DEBOUNCE_MS);
+  }, [refetchCount]);
+
+  // 이 화면(또는 다른 벨)에서 읽음 처리했다는 신호 — Realtime 이 끊겨 있어도 숫자를 맞춘다
+  useEffect(() => {
+    window.addEventListener(NOTIFICATIONS_CHANGED, scheduleRefetch);
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_CHANGED, scheduleRefetch);
+      if (refetchTimer.current) clearTimeout(refetchTimer.current);
+    };
+  }, [scheduleRefetch]);
+
+  // 알림이 가리키는 화면을 열었으면 읽음 처리
+  useEffect(() => {
+    if (unreadRef.current <= 0 || !isAutoReadPath(pathname)) return;
+    const now = Date.now();
+    if (lastAutoRead.path === pathname && now - lastAutoRead.at < 2000) return;
+    lastAutoRead = { path: pathname, at: now };
+    void markNotificationsReadForPath(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -76,7 +116,7 @@ export function NotificationBellClient({ userId, initialUnread, locale = "ko" }:
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        () => void refetchCount() // 다른 탭에서 읽음 처리 등
+        () => scheduleRefetch() // 읽음 처리(이 탭·다른 탭)
       )
       .subscribe();
 
@@ -86,7 +126,7 @@ export function NotificationBellClient({ userId, initialUnread, locale = "ko" }:
       timerMap.forEach((t) => clearTimeout(t));
       timerMap.clear();
     };
-  }, [userId, instanceId, router, refetchCount, dismiss, locale]);
+  }, [userId, instanceId, router, scheduleRefetch, dismiss, locale]);
 
   return (
     <>
@@ -117,7 +157,14 @@ export function NotificationBellClient({ userId, initialUnread, locale = "ko" }:
                 <div className="truncate text-sm font-semibold">{x.title}</div>
                 {x.body && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{x.body}</p>}
                 {x.link && (
-                  <Link href={x.link} onClick={() => dismiss(x.id)} className="mt-1.5 inline-block text-xs font-medium underline underline-offset-2">
+                  <Link
+                    href={x.link}
+                    onClick={() => {
+                      void markNotificationsRead({ id: x.id });
+                      dismiss(x.id);
+                    }}
+                    className="mt-1.5 inline-block text-xs font-medium underline underline-offset-2"
+                  >
                     {t.open}
                   </Link>
                 )}

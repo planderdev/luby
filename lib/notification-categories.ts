@@ -28,6 +28,18 @@ export function categoryOf(type: string | null | undefined): EmailCategory {
   return "transactional";
 }
 
+/**
+ * 같은 안내를 되풀이해 보내는 알림인가 — 다이제스트·리마인더 전부와, 처리될 때까지 반복되는 경보.
+ * 이런 알림은 최신 1건이 이전 것을 대신하므로 알림 목록에서 (type, link) 로 한 줄에 묶는다.
+ * 응모·선정·승인처럼 건마다 내용이 다른 알림은 묶지 않는다.
+ */
+const REPEATING_EXTRA = new Set(["review_sla_overdue", "error_spike", "confirm_email_reminder"]);
+
+export function isRepeatingNotice(type: string | null | undefined): boolean {
+  if (!type) return false;
+  return REPEATING_EXTRA.has(type) || categoryOf(type) !== "transactional";
+}
+
 export function normalizePrefs(raw: unknown): EmailPrefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return {
