@@ -6,6 +6,7 @@ import { dbErrorWith } from "@/lib/db-errors";
 import { asUuid } from "@/lib/query-params";
 import type { ReviewImportRow } from "@/lib/review-report-import";
 import { normalizeCountry } from "@/lib/review-countries";
+import { cleanRowInput, type ReportRowInput } from "@/lib/review-report-row";
 
 /**
  * 결과 보고서 — 리뷰 링크 엑셀로 '강제' 생성하는 보고서의 서버 액션.
@@ -219,6 +220,70 @@ export async function replaceReviewReportRows(id: string, rows: ReviewImportRow[
   revalidatePath("/dashboard/reports");
   revalidatePath(`/dashboard/reports/${rid}`);
   return { ok: true as const, count: cr.rows.length };
+}
+
+/** 행을 고치거나 더한 뒤 — 보고서의 '갱신' 날짜를 올리고 목록·편집 화면을 새로 그린다 */
+async function touchReport(g: Extract<Guard, { ok: true }>, rid: string) {
+  await g.supabase.from("review_reports").update({ updated_at: new Date().toISOString() }).eq("id", rid);
+  revalidatePath("/dashboard/reports");
+  revalidatePath(`/dashboard/reports/${rid}`);
+}
+
+/**
+ * 한 행(게시물) 직접 수정 — 엑셀을 다시 올리지 않고 수치·링크·게시일을 고친다.
+ * 빈 수치는 null(미측정)로 저장한다. 순번(seq)은 그대로.
+ */
+export async function updateReviewReportRow(id: string, rowId: string, input: ReportRowInput) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  const xid = asUuid(rowId);
+  if (!rid || !xid) return { ok: false as const, error: "행을 찾을 수 없습니다." };
+  const c = cleanRowInput(input);
+  if (!c.ok) return { ok: false as const, error: c.error, field: c.field };
+
+  const { data: cur } = await g.supabase.from("review_report_rows").select("id, post_url").eq("id", xid).eq("report_id", rid).maybeSingle();
+  if (!cur) return { ok: false as const, error: "행을 찾을 수 없거나 권한이 없습니다." };
+  if (cur.post_url !== c.value.post_url) {
+    // 링크를 바꿀 때만 — 같은 게시물이 두 번 실리면 합계가 두 번 잡힌다
+    const { data: dup } = await g.supabase.from("review_report_rows").select("seq").eq("report_id", rid).eq("post_url", c.value.post_url).neq("id", xid).limit(1);
+    if (dup?.length) return { ok: false as const, error: `이미 등록된 리뷰 링크입니다 (#${dup[0].seq}).`, field: "post_url" as const };
+  }
+  const { data, error } = await g.supabase.from("review_report_rows").update(c.value).eq("id", xid).eq("report_id", rid).select("id").maybeSingle();
+  if (error) return { ok: false as const, error: dbErrorWith("저장하지 못했습니다", error) };
+  if (!data) return { ok: false as const, error: "행을 찾을 수 없거나 권한이 없습니다." };
+  await touchReport(g, rid);
+  return { ok: true as const };
+}
+
+/** 한 행(게시물) 추가 — 순번은 마지막 번호 다음. 보고서당 500행까지 */
+export async function addReviewReportRow(id: string, input: ReportRowInput) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  if (!rid) return { ok: false as const, error: "보고서를 찾을 수 없습니다." };
+  const c = cleanRowInput(input);
+  if (!c.ok) return { ok: false as const, error: c.error, field: c.field };
+  const { data: own } = await g.supabase.from("review_reports").select("id").eq("id", rid).maybeSingle();
+  if (!own) return { ok: false as const, error: "보고서를 찾을 수 없거나 권한이 없습니다." };
+
+  // 순번 충돌(동시에 두 사람이 추가)은 한 번 더 읽어 다시 시도한다
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data: existing, error: readErr } = await g.supabase.from("review_report_rows").select("seq, post_url").eq("report_id", rid);
+    if (readErr) return { ok: false as const, error: dbErrorWith("기존 행을 읽지 못했습니다", readErr) };
+    const rows = existing ?? [];
+    if (rows.length >= MAX_ROWS) return { ok: false as const, error: `보고서 하나에 ${MAX_ROWS}행까지 등록할 수 있습니다.` };
+    const dup = rows.find((r) => r.post_url === c.value.post_url);
+    if (dup) return { ok: false as const, error: `이미 등록된 리뷰 링크입니다 (#${dup.seq}).`, field: "post_url" as const };
+    const seq = rows.reduce((m, r) => Math.max(m, r.seq), 0) + 1;
+    const { error } = await g.supabase.from("review_report_rows").insert({ ...c.value, report_id: rid, seq });
+    if (!error) {
+      await touchReport(g, rid);
+      return { ok: true as const, seq };
+    }
+    if (error.code !== "23505" || attempt === 1) return { ok: false as const, error: dbErrorWith("추가하지 못했습니다", error) };
+  }
+  return { ok: false as const, error: "추가하지 못했습니다. 잠시 후 다시 시도해주세요." };
 }
 
 export async function deleteReviewReportRow(id: string, rowId: string) {

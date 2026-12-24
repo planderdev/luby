@@ -2,11 +2,13 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, ExternalLink, FileSpreadsheet, Link2, Loader2, Trash2, Upload } from "lucide-react";
+import { Check, Copy, ExternalLink, FileSpreadsheet, Link2, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { ReviewImportRow } from "@/lib/review-report-import";
 import { channelLabel, hostOf } from "@/lib/review-channels";
 import { countryLabel } from "@/lib/review-countries";
+import { cleanRowInput, emptyRowInput, rowToInput, type ReportRowInput } from "@/lib/review-report-row";
 import {
+  addReviewReportRow,
   createReviewReport,
   deleteReviewReport,
   deleteReviewReportRow,
@@ -14,8 +16,10 @@ import {
   replaceReviewReportRows,
   setReviewReportPublic,
   updateReviewReport,
+  updateReviewReportRow,
   type ReviewReportInput,
 } from "@/app/dashboard/reports/actions";
+import { ReportRowForm } from "./ReportRowForm";
 import { prefillFromCampaign, type CampaignOption } from "@/app/dashboard/reports/campaign-options";
 
 export type ExistingRow = {
@@ -115,6 +119,9 @@ export function ReviewReportEditor({
   const [isPublic, setIsPublic] = useState(initialPublic);
   const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  /** 행 직접 수정·추가 — 고치는 행의 id, 새 행이면 "new" */
+  const [editing, setEditing] = useState<string | null>(null);
+  const [rowErr, setRowErr] = useState<{ text: string; field: keyof ReportRowInput | null } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const url = token ? `${siteUrl}/r/${token}` : null;
@@ -122,6 +129,7 @@ export function ReviewReportEditor({
   const previewHasCountry = preview ? preview.rows.some((r) => r.country) : false;
   const existingHasCountry = existingRows.some((r) => r.country);
   const invalid = preview ? preview.rows.length - validRows.length : 0;
+  const editingRow = editing && editing !== "new" ? existingRows.find((r) => r.id === editing) ?? null : null;
 
   function toInput(): ReviewReportInput {
     return {
@@ -196,10 +204,36 @@ export function ReviewReportEditor({
   }
   function removeRow(id: string) {
     if (!reportId) return;
+    // 연필 바로 옆이라 잘못 누르기 쉽다 — 지우면 입력한 수치도 함께 사라지므로 한 번 묻는다
+    const row = existingRows.find((r) => r.id === id);
+    if (!window.confirm(`#${row?.seq ?? ""} ${row?.creator_name ?? ""} 행을 삭제할까요? 입력한 수치도 함께 지워집니다.`.replace(/\s+/g, " "))) return;
     startTransition(async () => {
       const r = await deleteReviewReportRow(reportId, id);
       if (!r.ok) setMsg({ kind: "err", text: r.error });
-      else router.refresh();
+      else {
+        if (editing === id) setEditing(null);
+        router.refresh();
+      }
+    });
+  }
+  function openRowForm(target: string) {
+    setRowErr(null);
+    setMsg(null);
+    setEditing(target);
+  }
+  function saveRow(input: ReportRowInput) {
+    if (!reportId || !editing) return;
+    const target = editing;
+    // 서버와 같은 규칙으로 먼저 검사해, 틀린 칸을 바로 알려준다(서버 액션도 다시 검사한다)
+    const pre = cleanRowInput(input);
+    if (!pre.ok) { setRowErr({ text: pre.error, field: pre.field }); return; }
+    setRowErr(null);
+    startTransition(async () => {
+      const r = target === "new" ? await addReviewReportRow(reportId, input) : await updateReviewReportRow(reportId, target, input);
+      if (!r.ok) { setRowErr({ text: r.error, field: "field" in r && r.field ? r.field : null }); return; }
+      setEditing(null);
+      setMsg({ kind: "ok", text: target === "new" ? "게시물을 추가했어요. 보고서 페이지에 바로 반영됩니다." : "수치를 고쳤어요. 보고서 페이지에 바로 반영됩니다." });
+      router.refresh();
     });
   }
   function togglePublic(on: boolean) {
@@ -430,12 +464,34 @@ export function ReviewReportEditor({
           )}
           {mode === "edit" && (
             <section className="rounded-3xl glass-card p-6">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-semibold tracking-tight">등록된 리뷰 링크</h2>
-                <span className="text-xs text-muted-foreground">{existingRows.length}건</span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2">
+                  <h2 className="text-lg font-semibold tracking-tight">등록된 리뷰 링크</h2>
+                  <span className="text-xs text-muted-foreground">{existingRows.length}건</span>
+                </div>
+                <button type="button" onClick={() => openRowForm("new")} disabled={pending || editing === "new"} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50">
+                  <Plus className="size-3.5" /> 게시물 추가
+                </button>
               </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                수치가 바뀌었거나 새 게시물이 올라오면 엑셀을 다시 올리지 않아도 됩니다 — 행을 누르면 그 게시물을 고칠 수 있고, 게시물 추가로 한 건씩 넣을 수 있습니다.
+              </p>
+              {editing && (editing === "new" || editingRow) && (
+                <ReportRowForm
+                  key={editing}
+                  heading={editingRow ? `#${editingRow.seq} ${editingRow.creator_name ?? hostOf(editingRow.post_url)} 수정` : "게시물 추가"}
+                  initial={editingRow ? rowToInput(editingRow) : emptyRowInput()}
+                  submitLabel={editingRow ? "저장" : "추가"}
+                  pending={pending}
+                  error={rowErr?.text ?? null}
+                  errorField={rowErr?.field ?? null}
+                  focusMetrics={!!editingRow}
+                  onSubmit={saveRow}
+                  onCancel={() => { setEditing(null); setRowErr(null); }}
+                />
+              )}
               {existingRows.length === 0 ? (
-                <p className="mt-4 text-sm text-muted-foreground">등록된 행이 없습니다. 위에서 엑셀을 올려 채워주세요.</p>
+                <p className="mt-4 text-sm text-muted-foreground">등록된 행이 없습니다. 위에서 엑셀을 올리거나 게시물 추가로 한 건씩 넣어주세요.</p>
               ) : (
                 <div className="mt-4 max-h-[480px] overflow-auto">
                   <table className="w-full min-w-[640px] text-sm">
@@ -446,7 +502,13 @@ export function ReviewReportEditor({
                     </thead>
                     <tbody>
                       {existingRows.map((r) => (
-                        <tr key={r.id} className="border-b border-border/60 last:border-0">
+                        <tr
+                          key={r.id}
+                          // 좁은 화면에서는 오른쪽 끝의 연필이 표 밖으로 밀리므로, 행 어디를 눌러도 수정 폼이 열리게 한다(링크·버튼은 제외).
+                          // 폼이 이미 열려 있으면 행 누르기로는 바꾸지 않는다 — 스크롤하다 잘못 눌러 입력하던 값이 날아가지 않게(연필은 바꾼다)
+                          onClick={(e) => { if (pending || editing || (e.target as HTMLElement).closest("a,button")) return; openRowForm(r.id); }}
+                          className={`border-b border-border/60 last:border-0 ${editing === r.id ? "bg-accent-soft/30" : editing ? "" : "cursor-pointer hover:bg-muted/40"}`}
+                        >
                           <td className="py-2 pr-3 tabular-nums text-muted-foreground">{r.seq}</td>
                           {existingHasCountry && <td className="py-2 pr-3 whitespace-nowrap">{countryLabel(r.country) || "—"}</td>}
                           <td className="py-2 pr-3 whitespace-nowrap" title={channelLabel(r.channel)}>{channelLabel(r.channel).replace(/\s*\(.*\)$/, "")}</td>
@@ -457,7 +519,10 @@ export function ReviewReportEditor({
                           <td className="py-2 pr-3 tabular-nums">{fmt(r.followers)}</td>
                           <td className="py-2 pr-3 text-xs tabular-nums"><MetricCell r={r} /></td>
                           <td className="py-2 pr-3 tabular-nums whitespace-nowrap text-muted-foreground">{r.posted_at ?? "—"}</td>
-                          <td className="py-2 text-right"><button type="button" onClick={() => removeRow(r.id)} disabled={pending} aria-label="행 삭제" className="text-muted-foreground hover:text-danger"><Trash2 className="size-3.5" /></button></td>
+                          <td className="py-2 text-right whitespace-nowrap">
+                            <button type="button" onClick={() => openRowForm(r.id)} disabled={pending} aria-label={`${r.seq}번 행 수정`} title="수치 · 링크 수정" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-50"><Pencil className="size-3.5" /></button>
+                            <button type="button" onClick={() => removeRow(r.id)} disabled={pending} aria-label={`${r.seq}번 행 삭제`} title="행 삭제" className="ml-1 p-1 text-muted-foreground hover:text-danger disabled:opacity-50"><Trash2 className="size-3.5" /></button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

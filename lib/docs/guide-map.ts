@@ -13,6 +13,7 @@ const RULES: { test: RegExp; to: Target }[] = [
   { test: /^\/dashboard\/points/, to: { influencer: "/docs/creator/6" } },
   { test: /^\/dashboard\/portfolio/, to: { influencer: "/docs/creator/7" } },
   { test: /^\/dashboard\/billing/, to: { advertiser: "/docs/advertiser/6" } },
+  { test: /^\/dashboard\/reports/, to: { advertiser: "/docs/advertiser/5", operator: "/docs/operator/3-3" } },
   { test: /^\/dashboard\/creators/, to: { advertiser: "/docs/advertiser/3", operator: "/docs/operator/4" } },
   { test: /^\/dashboard\/advertisers/, to: { influencer: "/docs/creator/4" } },
   { test: /^\/dashboard\/notifications/, to: { advertiser: "/docs/advertiser/7", influencer: "/docs/creator/8", operator: "/docs/operator/8" } },

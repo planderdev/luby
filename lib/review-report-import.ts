@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { detectChannel, isProfileUrl, normalizeChannelText, type ReviewChannel } from "./review-channels";
 import { countryCode, normalizeCountry } from "./review-countries";
+import { toCount } from "./review-count";
 
 /**
  * 결과 보고서용 엑셀 파서 — 리뷰(게시물) 링크가 든 시트를 읽어 보고서 행으로 만든다.
@@ -73,17 +74,7 @@ function toDate(v: unknown): string | null {
   return Number.isNaN(t) ? null : new Date(t).toISOString().slice(0, 10);
 }
 
-export function toCount(v: unknown): number | null {
-  if (v == null || v === "") return null;
-  if (typeof v === "number") return Number.isFinite(v) ? Math.round(v) : null;
-  const s = String(v).replace(/[,\s]/g, "").toLowerCase();
-  const m = s.match(/^([\d.]+)\s*(만|万|w|천|k|m|억)?(명|개|회|건|팔로워)?$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  if (!Number.isFinite(n)) return null;
-  const mul: Record<string, number> = { 만: 1e4, 万: 1e4, w: 1e4, 천: 1e3, k: 1e3, m: 1e6, 억: 1e8 };
-  return Math.round(n * (m[2] ? mul[m[2]] : 1));
-}
+export { toCount };
 
 function cellText(v: unknown): string {
   if (v == null) return "";
