@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PrintButton } from "@/app/r/[token]/PrintButton";
-import { channelLabel, hostOf } from "@/lib/review-channels";
+import { channelLabel, detectChannel, hostOf } from "@/lib/review-channels";
 import { countryLabel } from "@/lib/review-countries";
 import {
   REST_CHANNEL,
@@ -113,7 +113,9 @@ const H3 = "text-sm font-semibold";
  * 집계는 lib/review-report-stats.ts, 차트 부품은 ReportCharts.tsx. 값이 없는 지표는 0 이 아니라 '미측정'으로 적는다.
  */
 export function ReviewReportView({ data }: { data: ReviewReportData }) {
-  const { report: r, rows, author, campaign } = data;
+  const { report: r, author, campaign } = data;
+  // 예전에 '기타'로 저장된 행은 링크 호스트로 채널을 다시 읽는다 — 나중에 알아보게 된 주소(예: xhslink.cn)가 기타로 남지 않게. 저장값은 건드리지 않는다
+  const rows = data.rows.map((x) => (x.channel === "other" ? { ...x, channel: detectChannel(x.post_url) } : x));
   const t = data.totals ?? { posts: 0, creators: 0, followers: 0, likes: 0, comments: 0, views: 0, by_channel: [] };
   const byCountry = t.by_country ?? [];
   const period =

@@ -66,8 +66,10 @@ export function ColumnChart({
   data.forEach((d, i) => {
     if (d.value != null && (peak < 0 || d.value > (data[peak].value ?? 0))) peak = i;
   });
+  // 막대가 몇 개뿐이면 칸 너비를 묶어 막대끼리 가까이 둔다 — 넓은 칸에 흩어지면 높이를 견주기 어렵다
+  const maxWidth = data.length <= 3 ? data.length * 112 : undefined;
   return (
-    <div className="break-inside-avoid">
+    <div className="break-inside-avoid" style={{ maxWidth }}>
       <div className="flex items-end gap-0.5" style={{ height }}>
         {data.map((d, i) => {
           const show = d.value == null || labelAll || i === peak || i === data.length - 1;
