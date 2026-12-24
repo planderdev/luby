@@ -1514,6 +1514,53 @@ export type Database = {
         }
         Relationships: []
       }
+      review_report_months: {
+        Row: {
+          ad_spend: number | null
+          bookings: number | null
+          channel: string
+          created_at: string
+          id: string
+          month: string
+          report_id: string
+          store_clicks: number | null
+          updated_at: string
+          visits: number | null
+        }
+        Insert: {
+          ad_spend?: number | null
+          bookings?: number | null
+          channel?: string
+          created_at?: string
+          id?: string
+          month: string
+          report_id: string
+          store_clicks?: number | null
+          updated_at?: string
+          visits?: number | null
+        }
+        Update: {
+          ad_spend?: number | null
+          bookings?: number | null
+          channel?: string
+          created_at?: string
+          id?: string
+          month?: string
+          report_id?: string
+          store_clicks?: number | null
+          updated_at?: string
+          visits?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_report_months_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "review_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_report_rows: {
         Row: {
           channel: string

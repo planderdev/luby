@@ -217,10 +217,8 @@ function bucketsFor(rows: StatRow[], months: string[]): MonthBucket[] {
   });
 }
 
-/** 게시일 기준 월별 집계. 사이에 빈 달은 0건으로 채운다(12개월 이내일 때) */
-export function monthlyBreakdown(rows: StatRow[]): MonthlyBreakdown {
-  const dated = rows.filter((r) => monthOf(r));
-  const present = [...new Set(dated.map((r) => monthOf(r)!))].sort();
+/** 값이 있는 달(정렬됨) → 화면에 놓을 달. 사이에 빈 달을 채우되 12개월을 넘으면 채우지 않고, 값이 있는 달만 13개 이상이면 최근 12개만 */
+function monthAxis(present: string[]): { months: string[]; clipped: boolean } {
   let months = present;
   let clipped = false;
   if (present.length > 0) {
@@ -232,6 +230,13 @@ export function monthlyBreakdown(rows: StatRow[]): MonthlyBreakdown {
       clipped = true;
     }
   }
+  return { months, clipped };
+}
+
+/** 게시일 기준 월별 집계. 사이에 빈 달은 0건으로 채운다(12개월 이내일 때) */
+export function monthlyBreakdown(rows: StatRow[]): MonthlyBreakdown {
+  const dated = rows.filter((r) => monthOf(r));
+  const { months, clipped } = monthAxis([...new Set(dated.map((r) => monthOf(r)!))].sort());
   const inRange = dated.filter((r) => months.includes(monthOf(r)!));
   const order = channelBreakdown(inRange).map((c) => c.channel);
   const keep = order.length > 4 ? order.slice(0, 3) : order;
@@ -240,6 +245,201 @@ export function monthlyBreakdown(rows: StatRow[]): MonthlyBreakdown {
     channels.push({ channel: REST_CHANNEL, buckets: bucketsFor(inRange.filter((r) => !keep.includes(r.channel || "other")), months) });
   }
   return { months, total: bucketsFor(inRange, months), channels, undated: rows.length - dated.length, clipped };
+}
+
+// ───────────────────────── 월별 성과 표 (채널별)
+
+/** 월별 운영 지표 한 줄 — 게시물이 아니라 '그 달·그 채널'에 붙는 값. channel '' = 채널을 나누지 않은 값 */
+export type MonthEntry = {
+  /** YYYY-MM 또는 YYYY-MM-DD */
+  month: string;
+  channel: string;
+  ad_spend: number | null;
+  visits: number | null;
+  store_clicks: number | null;
+  bookings: number | null;
+};
+
+/** 사람이 적어 넣는 운영 지표 */
+export type ManualKey = "ad_spend" | "visits" | "store_clicks" | "bookings";
+export const MANUAL_KEYS: readonly ManualKey[] = ["ad_spend", "visits", "store_clicks", "bookings"];
+/** 게시물에서 계산하는 줄 */
+export type LedgerPostKey = "posts" | "impressions" | "views" | "likes" | "comments" | "saves" | "shares" | "engagement";
+export type LedgerKey = ManualKey | LedgerPostKey;
+
+/** 숫자 = 값(0 포함) · null = 미측정 · "na" = 해당 없음(그 달 게시가 없음 / 그 채널 몫으로 나누지 않은 값) */
+export type LedgerCell = number | null | "na";
+export type LedgerLine = { months: LedgerCell[]; total: LedgerCell };
+export type LedgerBlock = {
+  /** 채널 키 · '__all'(전체) · '__rest'(그 밖의 채널) */
+  channel: string;
+  /** 표시 범위 안의 게시 수 */
+  posts: number;
+  lines: Record<LedgerKey, LedgerLine>;
+};
+export type MonthlyLedger = {
+  months: string[];
+  /** 채널이 둘 이상이면 [전체, 채널…], 아니면 [전체] 하나 */
+  blocks: LedgerBlock[];
+  /** 블록이 하나뿐이고 채널이 하나일 때 그 채널 — 제목에 쓴다 */
+  soleChannel: string | null;
+  undated: number;
+  clipped: boolean;
+  /** 표시 범위 안에 월별 운영 지표가 한 줄이라도 있는지 */
+  hasEntries: boolean;
+  /** 채널을 나누지 않은 줄이 있는지 */
+  hasCommon: boolean;
+};
+
+export const ALL_CHANNEL = "__all";
+
+const entryMonth = (e: MonthEntry): string | null => {
+  const m = typeof e.month === "string" ? MONTH_RE.exec(e.month) : null;
+  if (!m) return null;
+  const mm = Number(m[2]);
+  return mm >= 1 && mm <= 12 ? `${m[1]}-${m[2]}` : null;
+};
+const manualVal = (e: MonthEntry, k: ManualKey): number | null => {
+  const v = e[k];
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+};
+
+/** 월별 운영 지표의 보고서 전체 합. 한 줄도 값이 없으면 null(미측정) */
+export function manualTotals(entries: MonthEntry[]): Record<ManualKey, number | null> {
+  const out = { ad_spend: null, visits: null, store_clicks: null, bookings: null } as Record<ManualKey, number | null>;
+  for (const e of entries) {
+    if (!entryMonth(e)) continue;
+    for (const k of MANUAL_KEYS) {
+      const v = manualVal(e, k);
+      if (v != null) out[k] = (out[k] ?? 0) + v;
+    }
+  }
+  return out;
+}
+
+const POST_LINES: readonly (readonly [Exclude<LedgerPostKey, "posts">, (r: StatRow) => number | null])[] = [
+  ["impressions", (r) => val(r, "impressions")],
+  ["views", (r) => val(r, "views")],
+  ["likes", (r) => val(r, "likes")],
+  ["comments", (r) => val(r, "comments")],
+  ["saves", (r) => val(r, "saves")],
+  ["shares", (r) => val(r, "shares")],
+  ["engagement", engagementOf],
+];
+
+/** 운영 지표 한 줄의 합계 — 값이 하나라도 있으면 그 합, 값은 없고 미측정인 달이 있으면 미측정, 전부 해당 없음이면 해당 없음 */
+function lineTotal(cells: LedgerCell[]): LedgerCell {
+  let sum = 0;
+  let any = false;
+  let unknown = false;
+  for (const c of cells) {
+    if (typeof c === "number") {
+      sum += c;
+      any = true;
+    } else if (c === null) unknown = true;
+  }
+  return any ? sum : unknown || cells.length === 0 ? null : "na";
+}
+
+function ledgerBlock(channel: string, rows: StatRow[], months: string[], manual: (month: string, key: ManualKey) => LedgerCell): LedgerBlock {
+  const byMonth = months.map((m) => rows.filter((r) => monthOf(r) === m));
+  const lines = {} as Record<LedgerKey, LedgerLine>;
+  lines.posts = { months: byMonth.map((g) => g.length), total: rows.length };
+  for (const [key, pick] of POST_LINES) {
+    lines[key] = {
+      // 그 달에 게시가 없으면 잴 것이 없다(해당 없음). 게시는 있는데 수치가 없으면 미측정
+      months: byMonth.map((g) => (g.length === 0 ? "na" : sumOf(g, pick).total)),
+      total: rows.length === 0 ? "na" : sumOf(rows, pick).total,
+    };
+  }
+  for (const key of MANUAL_KEYS) {
+    const cells = months.map((m) => manual(m, key));
+    lines[key] = { months: cells, total: lineTotal(cells) };
+  }
+  return { channel, posts: rows.length, lines };
+}
+
+/**
+ * 채널별 월별 성과 표 — 게시물 수치(게시일 기준)와 월별 운영 지표(광고비·방문·매장 클릭·예약)를 한 표로.
+ *
+ *  - 달: 게시일이 있는 달과 운영 지표가 적힌 달을 합친다(월별 추이와 같은 12개월 규칙)
+ *  - 채널: 게시 수가 많은 순, 운영 지표만 있는 채널은 그 뒤. 5개 이상이면 3개 + '그 밖의 채널'(운영 지표가 적힌 채널을 먼저 남긴다)
+ *  - 전체 블록의 운영 지표 = 채널별 값 + 채널을 나누지 않은 값
+ *  - 채널 블록에서, 그 달 값을 채널로 나누지 않고만 적었으면 '해당 없음'(전체에서 본다)
+ *  - reportLevel: 보고서 전체에 값 하나만 적은 경우(월별 입력이 없는 지표) — 전체 블록의 합계 칸에만 싣는다
+ */
+export function monthlyLedger(
+  rows: StatRow[],
+  entries: MonthEntry[],
+  reportLevel: Partial<Record<ManualKey, number | null | undefined>> = {},
+): MonthlyLedger {
+  const dated = rows.filter((r) => monthOf(r));
+  const valid = entries.filter((e) => entryMonth(e) && MANUAL_KEYS.some((k) => manualVal(e, k) != null));
+  const { months, clipped } = monthAxis([...new Set([...dated.map((r) => monthOf(r)!), ...valid.map((e) => entryMonth(e)!)])].sort());
+  const inRange = dated.filter((r) => months.includes(monthOf(r)!));
+  const entriesIn = valid.filter((e) => months.includes(entryMonth(e)!));
+  const chOf = (r: StatRow) => r.channel || "other";
+
+  // (달, 채널, 지표) → 합. 같은 달·채널이 두 줄이어도 더한다
+  const cell = new Map<string, number>();
+  for (const e of entriesIn) {
+    for (const k of MANUAL_KEYS) {
+      const v = manualVal(e, k);
+      if (v == null) continue;
+      const id = `${entryMonth(e)}|${e.channel ?? ""}|${k}`;
+      cell.set(id, (cell.get(id) ?? 0) + v);
+    }
+  }
+  const at = (m: string, ch: string, k: ManualKey) => cell.get(`${m}|${ch}|${k}`) ?? null;
+  const sumAt = (m: string, chs: string[], k: ManualKey): number | null => {
+    let sum = 0;
+    let any = false;
+    for (const ch of chs) {
+      const v = at(m, ch, k);
+      if (v != null) {
+        sum += v;
+        any = true;
+      }
+    }
+    return any ? sum : null;
+  };
+
+  const entryChannels = [...new Set(entriesIn.map((e) => e.channel ?? "").filter(Boolean))];
+  const order = channelBreakdown(inRange).map((c) => c.channel);
+  for (const ch of entryChannels.sort()) if (!order.includes(ch)) order.push(ch);
+  let keep = order;
+  if (order.length > 4) {
+    const withEntries = order.filter((ch) => entryChannels.includes(ch)).slice(0, 3);
+    const picked = [...withEntries, ...order.filter((ch) => !withEntries.includes(ch))].slice(0, 3);
+    keep = order.filter((ch) => picked.includes(ch));
+  }
+  const rest = order.filter((ch) => !keep.includes(ch));
+  const everyChannel = ["", ...order];
+
+  const all = ledgerBlock(ALL_CHANNEL, inRange, months, (m, k) => sumAt(m, everyChannel, k));
+  // 월별 입력이 하나도 없는 지표는 보고서 전체 값(있다면)을 합계에만 싣는다
+  const entered = manualTotals(valid);
+  for (const k of MANUAL_KEYS) {
+    const v = reportLevel[k];
+    if (entered[k] == null && typeof v === "number" && Number.isFinite(v)) all.lines[k] = { months: months.map(() => "na"), total: v };
+  }
+
+  const blocks: LedgerBlock[] = [all];
+  if (order.length >= 2) {
+    const forChannels = (chs: string[]) => (m: string, k: ManualKey): LedgerCell => sumAt(m, chs, k) ?? (at(m, "", k) != null ? "na" : null);
+    for (const ch of keep) blocks.push(ledgerBlock(ch, inRange.filter((r) => chOf(r) === ch), months, forChannels([ch])));
+    if (rest.length > 0) blocks.push(ledgerBlock(REST_CHANNEL, inRange.filter((r) => rest.includes(chOf(r))), months, forChannels(rest)));
+  }
+
+  return {
+    months,
+    blocks,
+    soleChannel: order.length === 1 ? order[0] : null,
+    undated: rows.length - dated.length,
+    clipped,
+    hasEntries: entriesIn.length > 0,
+    hasCommon: entriesIn.some((e) => !(e.channel ?? "")),
+  };
 }
 
 /** 반응이 많은 순으로 n건 (반응이 적힌 게시물만) */

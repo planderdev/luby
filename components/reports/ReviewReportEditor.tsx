@@ -1,25 +1,30 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { Fragment, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink, FileSpreadsheet, Link2, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { ReviewImportRow } from "@/lib/review-report-import";
-import { channelLabel, hostOf } from "@/lib/review-channels";
+import { CHANNEL_LABEL, channelLabel, detectChannel, hostOf } from "@/lib/review-channels";
 import { countryLabel } from "@/lib/review-countries";
 import { cleanRowInput, emptyRowInput, rowToInput, type ReportRowInput } from "@/lib/review-report-row";
+import { cleanMonthInput, emptyMonthInput, MONTH_METRICS, monthKey, monthToInput, type ReportMonthInput } from "@/lib/review-report-month";
+import { manualTotals } from "@/lib/review-report-stats";
 import {
   addReviewReportRow,
   createReviewReport,
   deleteReviewReport,
+  deleteReviewReportMonth,
   deleteReviewReportRow,
   previewReviewReport,
   replaceReviewReportRows,
+  saveReviewReportMonth,
   setReviewReportPublic,
   updateReviewReport,
   updateReviewReportRow,
   type ReviewReportInput,
 } from "@/app/dashboard/reports/actions";
 import { ReportRowForm } from "./ReportRowForm";
+import { ReportMonthForm } from "./ReportMonthForm";
 import { prefillFromCampaign, type CampaignOption } from "@/app/dashboard/reports/campaign-options";
 
 export type ExistingRow = {
@@ -39,6 +44,17 @@ export type ExistingRow = {
   shares: number | null;
   note: string | null;
   country: string | null;
+};
+
+/** 월별 운영 지표 한 줄 — month 는 그 달의 1일(YYYY-MM-01) */
+export type ExistingMonth = {
+  id: string;
+  month: string;
+  channel: string;
+  ad_spend: number | null;
+  visits: number | null;
+  store_clicks: number | null;
+  bookings: number | null;
 };
 
 type Preview = { sheets: string[]; sheet: string; mode: "header" | "links"; rows: ReviewImportRow[] };
@@ -74,6 +90,17 @@ const numOrNull = (s: string) => {
   return v === "" ? null : Number(v);
 };
 const numText = (n: number | null) => (n == null ? "" : n.toLocaleString("ko-KR"));
+/** 'YYYY-MM' 에 달 수를 더한다 */
+const shiftMonth = (ym: string, delta: number) => {
+  const t = Number(ym.slice(0, 4)) * 12 + (Number(ym.slice(5, 7)) - 1) + delta;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+};
+const thisMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+const monthName = (ym: string) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5, 7))}월`;
+const shortChannel = (ch: string) => channelLabel(ch).replace(/\s*\(.*\)$/, "");
 const TEMPLATE_CSV = "﻿이름,국가,채널,리뷰 링크,팔로워,노출,조회수,좋아요,댓글,저장,공유,게시일,비고\n김하늘,한국,인스타그램,https://www.instagram.com/p/XXXX/,12000,18500,9200,350,24,41,12,2026-10-21,릴스\n王小美,중국,샤오홍슈,https://www.xiaohongshu.com/explore/XXXX,25000,,,1200,86,430,,2026-10-22,노트 (노출·조회·공유는 확인 못 함 → 빈칸)\n";
 
 /**
@@ -90,6 +117,7 @@ export function ReviewReportEditor({
   campaigns,
   initial,
   existingRows = [],
+  existingMonths = [],
 }: {
   mode: "create" | "edit";
   reportId?: string;
@@ -100,6 +128,7 @@ export function ReviewReportEditor({
   campaigns: CampaignOption[];
   initial: ReviewReportInput;
   existingRows?: ExistingRow[];
+  existingMonths?: ExistingMonth[];
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -122,6 +151,9 @@ export function ReviewReportEditor({
   /** 행 직접 수정·추가 — 고치는 행의 id, 새 행이면 "new" */
   const [editing, setEditing] = useState<string | null>(null);
   const [rowErr, setRowErr] = useState<{ text: string; field: keyof ReportRowInput | null } | null>(null);
+  /** 월별 운영 지표 — 고치는 줄의 id, 새 줄이면 "new" */
+  const [monthEditing, setMonthEditing] = useState<string | null>(null);
+  const [monthErr, setMonthErr] = useState<{ text: string; field: keyof ReportMonthInput | null } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const url = token ? `${siteUrl}/r/${token}` : null;
@@ -130,6 +162,16 @@ export function ReviewReportEditor({
   const existingHasCountry = existingRows.some((r) => r.country);
   const invalid = preview ? preview.rows.length - validRows.length : 0;
   const editingRow = editing && editing !== "new" ? existingRows.find((r) => r.id === editing) ?? null : null;
+  const editingMonth = monthEditing && monthEditing !== "new" ? existingMonths.find((m) => m.id === monthEditing) ?? null : null;
+  // 최근 달이 위로
+  const monthList = [...existingMonths].sort((a, b) => b.month.localeCompare(a.month) || a.channel.localeCompare(b.channel));
+  // 보고서 화면과 같은 기준으로 채널을 읽는다('기타'로 저장된 행은 링크로 다시 판별)
+  const reportChannelKeys = [...new Set(existingRows.map((r) => (r.channel === "other" || !r.channel ? detectChannel(r.post_url) : r.channel)))].filter((ch) => ch !== "other");
+  const monthTotals = manualTotals(existingMonths);
+  // 보고서 정보에 적은 전체 값과 월별 합계가 둘 다 있고 서로 다르면 알려준다(보고서는 전체 값을 쓴다)
+  const totalMismatch = ([["ad_spend", "광고비", "원"], ["store_clicks", "매장 클릭", "회"], ["bookings", "예약", "건"]] as const)
+    .filter(([key]) => initial[key] != null && monthTotals[key] != null && initial[key] !== monthTotals[key])
+    .map(([key, label, unit]) => `${label} — 보고서 정보 ${numText(initial[key])}${unit} · 월별 합계 ${numText(monthTotals[key])}${unit}`);
 
   function toInput(): ReviewReportInput {
     return {
@@ -234,6 +276,56 @@ export function ReviewReportEditor({
       setEditing(null);
       setMsg({ kind: "ok", text: target === "new" ? "게시물을 추가했어요. 보고서 페이지에 바로 반영됩니다." : "수치를 고쳤어요. 보고서 페이지에 바로 반영됩니다." });
       router.refresh();
+    });
+  }
+  /** 고를 수 있는 달 — 게시일·진행 기간·이미 적은 달·이번 달을 모두 덮고, 적어도 최근 12개월. 폼을 열 때만 계산한다 */
+  function monthChoices(): string[] {
+    const cur = thisMonth();
+    const seen = [cur, ...existingRows.map((r) => monthKey(r.posted_at)), monthKey(form.period_start), monthKey(form.period_end), ...existingMonths.map((m) => monthKey(m.month))]
+      .filter((m): m is string => !!m)
+      .sort();
+    const hi = seen[seen.length - 1];
+    const lo = [seen[0], shiftMonth(cur, -11)].sort()[0];
+    const out: string[] = [];
+    for (let m = hi; m >= lo && out.length < 60; m = shiftMonth(m, -1)) out.push(m);
+    return out;
+  }
+  /** 새 줄의 기본 달 — 게시물이 있는 가장 최근 달, 없으면 이번 달 */
+  function defaultMonth(): string {
+    const posted = existingRows.map((r) => monthKey(r.posted_at)).filter((m): m is string => !!m).sort();
+    return posted[posted.length - 1] ?? thisMonth();
+  }
+  function openMonthForm(target: string) {
+    setMonthErr(null);
+    setMsg(null);
+    setMonthEditing(target);
+  }
+  function saveMonth(input: ReportMonthInput) {
+    if (!reportId || !monthEditing) return;
+    const target = monthEditing;
+    // 서버와 같은 규칙으로 먼저 검사한다(서버 액션도 다시 검사한다)
+    const pre = cleanMonthInput(input);
+    if (!pre.ok) { setMonthErr({ text: pre.error, field: pre.field }); return; }
+    setMonthErr(null);
+    startTransition(async () => {
+      const r = await saveReviewReportMonth(reportId, target === "new" ? null : target, input);
+      if (!r.ok) { setMonthErr({ text: r.error, field: "field" in r && r.field ? r.field : null }); return; }
+      setMonthEditing(null);
+      setMsg({ kind: "ok", text: target === "new" ? "월별 값을 추가했어요. 보고서 페이지에 바로 반영됩니다." : "월별 값을 고쳤어요. 보고서 페이지에 바로 반영됩니다." });
+      router.refresh();
+    });
+  }
+  function removeMonth(id: string) {
+    if (!reportId) return;
+    const m = existingMonths.find((x) => x.id === id);
+    if (!window.confirm(`${m ? `${monthName(m.month)} ${m.channel ? shortChannel(m.channel) : "채널 구분 없음"}` : "이"} 줄을 삭제할까요?`)) return;
+    startTransition(async () => {
+      const r = await deleteReviewReportMonth(reportId, id);
+      if (!r.ok) setMsg({ kind: "err", text: r.error });
+      else {
+        if (monthEditing === id) setMonthEditing(null);
+        router.refresh();
+      }
     });
   }
   function togglePublic(on: boolean) {
@@ -398,6 +490,7 @@ export function ReviewReportEditor({
           </div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
             선택 입력 — 광고비를 넣으면 보고서에 게시·반응 1건당 비용이 계산됩니다. 매장 클릭·예약은 플랫폼 매장 통계에서 옮겨 적고, 확인하지 못했으면 비워 두세요(보고서에 미측정으로 표시).
+            {mode === "edit" ? " 달마다 나눠 적으려면 아래 ‘월별 운영 지표’를 쓰세요 — 여기를 비워 두면 월별 합계가 보고서에 쓰입니다." : " 달마다 나눠 적는 칸은 보고서를 만든 뒤 편집 화면에 있습니다."}
           </p>
         </div>
         <div>
@@ -411,6 +504,77 @@ export function ReviewReportEditor({
             {pending ? "저장 중…" : "저장"}
           </button>
         </div>
+      )}
+    </section>
+  );
+
+  const monthsCard = mode === "edit" && (
+    <section className="rounded-3xl glass-card p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-lg font-semibold tracking-tight">월별 운영 지표</h2>
+          <span className="text-xs text-muted-foreground">{existingMonths.length}줄</span>
+        </div>
+        <button type="button" onClick={() => openMonthForm("new")} disabled={pending || monthEditing === "new"} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50">
+          <Plus className="size-3.5" /> 달 추가
+        </button>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+        광고비·체험단 방문·매장 클릭·예약을 달마다, 채널마다 적어 두면 보고서에 채널별 월별 성과 표로 실립니다. 게시물 수치(노출·조회·좋아요 등)는 게시일로 자동으로 나뉩니다.
+      </p>
+      {monthEditing && (monthEditing === "new" || editingMonth) && (
+        <ReportMonthForm
+          key={monthEditing}
+          heading={editingMonth ? `${monthName(editingMonth.month)} ${editingMonth.channel ? shortChannel(editingMonth.channel) : "채널 구분 없음"} 수정` : "달 추가"}
+          initial={editingMonth ? monthToInput(editingMonth) : emptyMonthInput(defaultMonth())}
+          months={monthChoices()}
+          reportChannels={reportChannelKeys.map((key) => ({ key, label: channelLabel(key) }))}
+          otherChannels={Object.entries(CHANNEL_LABEL).filter(([key]) => key !== "other" && !reportChannelKeys.includes(key)).map(([key, label]) => ({ key, label }))}
+          submitLabel={editingMonth ? "저장" : "추가"}
+          pending={pending}
+          error={monthErr?.text ?? null}
+          errorField={monthErr?.field ?? null}
+          onSubmit={saveMonth}
+          onCancel={() => { setMonthEditing(null); setMonthErr(null); }}
+        />
+      )}
+      {totalMismatch.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-muted/60 px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">보고서 정보에 적은 값과 월별 합계가 다릅니다.</p>
+          {totalMismatch.map((line) => <p key={line} className="tabular-nums">{line}</p>)}
+          <p>보고서의 합계와 광고비 효율은 보고서 정보의 값을 따릅니다. 월별 합계를 쓰려면 보고서 정보의 그 칸을 비우고 저장하세요.</p>
+        </div>
+      )}
+      {monthList.length === 0 ? (
+        !monthEditing && <p className="mt-4 text-sm text-muted-foreground">아직 적은 달이 없습니다. 달 추가로 한 달씩 넣어주세요.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-border/60">
+          {monthList.map((m) => {
+            const parts = MONTH_METRICS.filter(([key]) => m[key] != null).map(([key, label, unit]) => `${label} ${numText(m[key])}${unit}`);
+            const name = `${monthName(m.month)} ${m.channel ? shortChannel(m.channel) : "채널 구분 없음"}`;
+            return (
+              <li
+                key={m.id}
+                // 줄 어디를 눌러도 수정 폼이 열린다. 폼이 이미 열려 있으면 줄 누르기로는 바꾸지 않는다(연필은 바꾼다)
+                onClick={(e) => { if (pending || monthEditing || (e.target as HTMLElement).closest("button")) return; openMonthForm(m.id); }}
+                className={`flex items-start justify-between gap-3 py-2.5 ${monthEditing === m.id ? "bg-accent-soft/30" : monthEditing ? "" : "cursor-pointer hover:bg-muted/40"}`}
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-medium">
+                    {monthName(m.month)} <span className="font-normal text-muted-foreground">· {m.channel ? shortChannel(m.channel) : "채널 구분 없음"}</span>
+                  </div>
+                  <div className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                    {parts.map((part, i) => <Fragment key={part}>{i > 0 ? " · " : ""}<span className="whitespace-nowrap">{part}</span></Fragment>)}
+                  </div>
+                </div>
+                <div className="shrink-0 whitespace-nowrap">
+                  <button type="button" onClick={() => openMonthForm(m.id)} disabled={pending} aria-label={`${name} 수정`} title="값 수정" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-50"><Pencil className="size-3.5" /></button>
+                  <button type="button" onClick={() => removeMonth(m.id)} disabled={pending} aria-label={`${name} 삭제`} title="줄 삭제" className="ml-1 p-1 text-muted-foreground hover:text-danger disabled:opacity-50"><Trash2 className="size-3.5" /></button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );
@@ -449,7 +613,10 @@ export function ReviewReportEditor({
       {msg && <p role="status" className={`text-sm ${msg.kind === "ok" ? "text-success" : "text-danger"}`}>{msg.text}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <div className="min-w-0">{formCard}</div>
+        <div className="min-w-0 space-y-6">
+          {formCard}
+          {monthsCard}
+        </div>
         <div className="min-w-0 space-y-6">
           {uploadCard}
           {mode === "create" && (

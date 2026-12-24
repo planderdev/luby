@@ -7,6 +7,7 @@ import { asUuid } from "@/lib/query-params";
 import type { ReviewImportRow } from "@/lib/review-report-import";
 import { normalizeCountry } from "@/lib/review-countries";
 import { cleanRowInput, type ReportRowInput } from "@/lib/review-report-row";
+import { cleanMonthInput, MAX_MONTH_ENTRIES, type ReportMonthInput } from "@/lib/review-report-month";
 
 /**
  * 결과 보고서 — 리뷰 링크 엑셀로 '강제' 생성하는 보고서의 서버 액션.
@@ -295,6 +296,51 @@ export async function deleteReviewReportRow(id: string, rowId: string) {
   const { error } = await g.supabase.from("review_report_rows").delete().eq("id", xid).eq("report_id", rid);
   if (error) return { ok: false as const, error: dbErrorWith("삭제하지 못했습니다", error) };
   revalidatePath(`/dashboard/reports/${rid}`);
+  return { ok: true as const };
+}
+
+/**
+ * 월별 운영 지표 한 줄 저장 — 광고비·체험단 방문·매장 클릭·예약을 (달, 채널)마다 적는다.
+ * entryId 가 없으면 새 줄. 같은 달·같은 채널은 한 줄만(DB 유니크) — 겹치면 고치라고 알려준다.
+ */
+export async function saveReviewReportMonth(id: string, entryId: string | null, input: ReportMonthInput) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  if (!rid) return { ok: false as const, error: "보고서를 찾을 수 없습니다." };
+  const eid = entryId ? asUuid(entryId) : null;
+  if (entryId && !eid) return { ok: false as const, error: "고칠 줄을 찾을 수 없습니다." };
+  const c = cleanMonthInput(input);
+  if (!c.ok) return { ok: false as const, error: c.error, field: c.field };
+  const { data: own } = await g.supabase.from("review_reports").select("id").eq("id", rid).maybeSingle();
+  if (!own) return { ok: false as const, error: "보고서를 찾을 수 없거나 권한이 없습니다." };
+
+  const clash = { ok: false as const, error: "같은 달·같은 채널의 줄이 이미 있습니다. 목록에서 그 줄을 눌러 고쳐주세요.", field: "month" as const };
+  if (eid) {
+    const { data, error } = await g.supabase.from("review_report_months").update(c.value).eq("id", eid).eq("report_id", rid).select("id").maybeSingle();
+    if (error) return error.code === "23505" ? clash : { ok: false as const, error: dbErrorWith("저장하지 못했습니다", error) };
+    if (!data) return { ok: false as const, error: "고칠 줄을 찾을 수 없거나 권한이 없습니다." };
+  } else {
+    const { count, error: countErr } = await g.supabase.from("review_report_months").select("id", { count: "exact", head: true }).eq("report_id", rid);
+    if (countErr) return { ok: false as const, error: dbErrorWith("기존 값을 읽지 못했습니다", countErr) };
+    if ((count ?? 0) >= MAX_MONTH_ENTRIES) return { ok: false as const, error: `보고서 하나에 ${MAX_MONTH_ENTRIES}줄까지 적을 수 있습니다.` };
+    const { error } = await g.supabase.from("review_report_months").insert({ ...c.value, report_id: rid });
+    if (error) return error.code === "23505" ? clash : { ok: false as const, error: dbErrorWith("추가하지 못했습니다", error) };
+  }
+  await touchReport(g, rid);
+  return { ok: true as const };
+}
+
+export async function deleteReviewReportMonth(id: string, entryId: string) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  const eid = asUuid(entryId);
+  if (!rid || !eid) return { ok: false as const, error: "지울 줄을 찾을 수 없습니다." };
+  const { data, error } = await g.supabase.from("review_report_months").delete().eq("id", eid).eq("report_id", rid).select("id").maybeSingle();
+  if (error) return { ok: false as const, error: dbErrorWith("삭제하지 못했습니다", error) };
+  if (!data) return { ok: false as const, error: "지울 줄을 찾을 수 없거나 권한이 없습니다." };
+  await touchReport(g, rid);
   return { ok: true as const };
 }
 

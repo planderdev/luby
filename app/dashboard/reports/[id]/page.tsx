@@ -4,12 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import { getCurrentProfile } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
 import { asUuid } from "@/lib/query-params";
-import { ReviewReportEditor, type ExistingRow } from "@/components/reports/ReviewReportEditor";
+import { ReviewReportEditor, type ExistingMonth, type ExistingRow } from "@/components/reports/ReviewReportEditor";
 import { loadCampaignOptions } from "../campaign-options";
 
 export const metadata = { title: "결과 보고서 편집" };
 
-/** 결과 보고서 편집 — 공유 링크·공개 여부·내용·리뷰 링크 행 교체·삭제 */
+/** 결과 보고서 편집 — 공유 링크·공개 여부·내용·리뷰 링크 행 교체·삭제·월별 운영 지표 */
 export default async function EditReviewReportPage({
   params,
   searchParams,
@@ -26,7 +26,7 @@ export default async function EditReviewReportPage({
   if (!id) notFound();
   const { created } = await searchParams;
   const supabase = await createClient();
-  const [{ data: report }, { data: rows }] = await Promise.all([
+  const [{ data: report }, { data: rows }, { data: months }] = await Promise.all([
     supabase
       .from("review_reports")
       .select("id, token, campaign_id, title, business_name, period_start, period_end, recruit_count, memo, ad_spend, store_clicks, bookings, is_public, created_at, updated_at")
@@ -37,6 +37,12 @@ export default async function EditReviewReportPage({
       .select("id, seq, channel, creator_name, creator_url, post_url, posted_at, followers, likes, comments, views, impressions, saves, shares, note, country")
       .eq("report_id", id)
       .order("seq"),
+    supabase
+      .from("review_report_months")
+      .select("id, month, channel, ad_spend, visits, store_clicks, bookings")
+      .eq("report_id", id)
+      .order("month")
+      .order("channel"),
   ]);
   if (!report) notFound();
   const campaigns = await loadCampaignOptions(supabase, profile, report.campaign_id);
@@ -72,6 +78,7 @@ export default async function EditReviewReportPage({
           bookings: report.bookings,
         }}
         existingRows={(rows ?? []) as ExistingRow[]}
+        existingMonths={(months ?? []) as ExistingMonth[]}
       />
     </div>
   );

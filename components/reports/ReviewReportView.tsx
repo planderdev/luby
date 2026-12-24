@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -6,13 +7,18 @@ import { PrintButton } from "@/app/r/[token]/PrintButton";
 import { channelLabel, detectChannel, hostOf } from "@/lib/review-channels";
 import { countryLabel } from "@/lib/review-countries";
 import {
+  ALL_CHANNEL,
   REST_CHANNEL,
   channelBreakdown,
   costEfficiency,
   engagementRate,
+  manualTotals,
   monthlyBreakdown,
+  monthlyLedger,
   summarizeMetrics,
   topPosts,
+  type LedgerCell,
+  type LedgerKey,
   type MonthBucket,
 } from "@/lib/review-report-stats";
 import { BarList, ColumnChart, CoverageMeter, Unmeasured, type ColumnDatum } from "@/components/reports/ReportCharts";
@@ -76,6 +82,8 @@ export type ReviewReportData = {
     /** 국가 칸이 있는 행만 — 팀(크리에이터) 수·게시 수·팔로워(크리에이터별 1회) */
     by_country?: { country: string; posts: number; creators: number; followers: number }[];
   } | null;
+  /** 월별 운영 지표 — (달, 채널)마다 광고비·체험단 방문·매장 클릭·예약. month 는 YYYY-MM, channel '' 은 채널 구분 없음. null 이면 미측정 */
+  months?: { month: string; channel: string; ad_spend: number | null; visits: number | null; store_clicks: number | null; bookings: number | null }[];
   generated_at: string;
 };
 
@@ -105,6 +113,22 @@ const PRINT_LIGHT =
   "print:[--canvas:255_255_255] print:[--background:255_255_255] print:[--foreground:21_18_23] print:[--muted:243_240_245] print:[--muted-foreground:107_100_114] print:[--border:235_230_239] print:[--accent-soft:255_229_244] print:[--accent-ink:188_0_111] print:[--success:8_122_69] print:[--success-soft:209_250_229] print:[--glass-bg:#ffffff] print:[--glass-border:rgba(21,18,23,0.08)]";
 const H3 = "text-sm font-semibold";
 
+/** 월별 성과 표의 줄 — 집행 → 콘텐츠 성과 → 매장 순. top 은 묶음이 바뀌는 줄(위 선을 진하게) */
+const LEDGER_ROWS: { key: LedgerKey; label: string; unit?: string; manual?: boolean; top?: boolean; strong?: boolean }[] = [
+  { key: "ad_spend", label: "광고비", unit: "원", manual: true },
+  { key: "visits", label: "체험단 방문", unit: "회", manual: true },
+  { key: "posts", label: "게시", unit: "건" },
+  { key: "impressions", label: "노출", top: true },
+  { key: "views", label: "조회" },
+  { key: "likes", label: "좋아요" },
+  { key: "comments", label: "댓글" },
+  { key: "saves", label: "저장" },
+  { key: "shares", label: "공유" },
+  { key: "engagement", label: "반응 합계", strong: true },
+  { key: "store_clicks", label: "매장 클릭", manual: true, top: true },
+  { key: "bookings", label: "예약", unit: "건", manual: true },
+];
+
 /**
  * 결과 보고서(리뷰 링크 엑셀로 만든 보고서) 공개 화면 — /r/<token>.
  * 캠페인 성과 리포트와 같은 레이아웃 언어(글래스 카드·KPI 4칸·표·인쇄)를 따르되, 데이터는 엑셀 행이 전부다.
@@ -131,7 +155,14 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
   const byChannel = channelBreakdown(rows);
   const monthly = monthlyBreakdown(rows);
   const top = topPosts(rows, 8);
-  const cost = costEfficiency(r.ad_spend, { posts: rows.length, engagement: eng.total, impressions: stats.impressions.total, views: stats.views.total });
+  // 운영 지표 — 보고서 전체에 적은 값이 있으면 그 값, 없으면 월별로 적은 값의 합
+  const monthEntries = data.months ?? [];
+  const manual = manualTotals(monthEntries);
+  const adSpend = r.ad_spend ?? manual.ad_spend;
+  const storeClicks = r.store_clicks ?? manual.store_clicks;
+  const bookings = r.bookings ?? manual.bookings;
+  const ledger = monthlyLedger(rows, monthEntries, { ad_spend: r.ad_spend, store_clicks: r.store_clicks, bookings: r.bookings });
+  const cost = costEfficiency(adSpend, { posts: rows.length, engagement: eng.total, impressions: stats.impressions.total, views: stats.views.total });
   const channels = byChannel.map((c) => channelLabel(c.channel));
 
   const anyCreatorInfo = rows.some((x) => x.creator_name || x.creator_url);
@@ -175,9 +206,12 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
     { l: "저장", m: stats.saves, avg: perPost(stats.saves) },
     { l: "공유", m: stats.shares, avg: perPost(stats.shares) },
   ];
+  const storeNote = (v: number | null, whole: number | null | undefined, none: string) => (v == null ? none : whole != null ? "매장 통계 기준" : "월별 입력 합계");
   const storeRows = [
-    { l: "매장 클릭", v: r.store_clicks ?? null },
-    { l: "예약", v: r.bookings ?? null },
+    // 체험단 방문은 월별 운영 지표로만 적는다 — 월별 값을 쓰는 보고서에만 줄을 세운다
+    ...(monthEntries.length > 0 ? [{ l: "체험단 방문", v: manual.visits, note: manual.visits == null ? "방문 기록 없음" : "월별 입력 합계" }] : []),
+    { l: "매장 클릭", v: storeClicks ?? null, note: storeNote(storeClicks ?? null, r.store_clicks, "매장 통계 없음") },
+    { l: "예약", v: bookings ?? null, note: storeNote(bookings ?? null, r.bookings, "매장 통계 없음") },
   ];
   const measuredCount = metricRows.filter((x) => x.m.total != null).length + storeRows.filter((x) => x.v != null).length;
   const metricCount = metricRows.length + storeRows.length;
@@ -202,6 +236,35 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
       return { key: b.month, label: monthLabel(b.month), value: v, title: `${what} ${shown}`, tip: <><b className="font-semibold">{shown}</b> · {what}</> };
     });
   const chartHeight = series.length > 1 ? 84 : 120;
+
+  // ── 월별 성과 표 (채널별) — 두 달 이상이거나, 채널이 둘 이상이거나, 월별 운영 지표를 적은 보고서
+  const showLedger = ledger.months.length >= 1 && (ledger.months.length >= 2 || ledger.blocks.length >= 2 || ledger.hasEntries);
+  const ledgerMultiYear = new Set(ledger.months.map((m) => m.slice(0, 4))).size > 1;
+  const ledgerMonthLabel = (ym: string) => (ledgerMultiYear ? `${ym.slice(2, 4)}.${ym.slice(5, 7)}` : `${Number(ym.slice(5, 7))}월`);
+  // 운영 지표 줄은 월별 값을 적었거나, 보고서 전체 값이 합계에 실리는 경우에만 세운다(아무도 적지 않은 줄을 미측정으로 늘어놓지 않는다)
+  const ledgerRows = LEDGER_ROWS.filter((row) => !row.manual || ledger.hasEntries || typeof ledger.blocks[0]?.lines[row.key].total === "number");
+  const ledgerTitle = (ch: string) => (ch === ALL_CHANNEL ? (ledger.soleChannel ? channelLabel(ledger.soleChannel) : "전체") : ch === REST_CHANNEL ? "그 밖의 채널" : channelLabel(ch));
+  // 좁은 화면에서는 딱 떨어지는 큰 금액만 '만·억'으로 줄여 적는다(1,100,000 → 110만). 값이 달라지는 줄임은 하지 않는다
+  const ledgerShort = (n: number) => (n >= 100000000 && n % 100000000 === 0 ? `${fmtFull(n / 100000000)}억` : n >= 100000 && n % 10000 === 0 ? `${fmtFull(n / 10000)}만` : null);
+  const ledgerCell = (c: LedgerCell) => {
+    if (c === "na") return <span className="text-muted-foreground">—</span>;
+    if (c == null) return <span className="text-[11px] text-muted-foreground print:text-[9px]">미측정</span>;
+    const short = ledgerShort(c);
+    if (!short) return fmtFull(c);
+    if (ledgerDense) return <span title={fmtFull(c)}>{short}</span>;
+    return (
+      <>
+        <span className="sm:hidden print:hidden" title={fmtFull(c)}>{short}</span>
+        <span className="hidden sm:inline print:inline">{fmtFull(c)}</span>
+      </>
+    );
+  };
+  // 채널 표끼리 칸이 어긋나지 않게 폭을 비율로 잡는다 — 지표 이름 칸 + (달 수 + 합계)칸
+  const ledgerCols = ledger.months.length + 1;
+  const ledgerLabelPct = ledgerCols <= 4 ? 28 : ledgerCols <= 7 ? 20 : 14;
+  // 채널 표는 한 줄에 하나 — 금액 칸이 있어 반쪽 폭에서는 합계가 잘린다.
+  // 달이 7개 이상이면 촘촘하게(작은 글자·줄인 금액) 적어 합계 칸까지 한 화면·한 쪽에 들어오게 한다. 그래도 넘치면 표만 가로로 민다
+  const ledgerDense = ledger.months.length > 6;
 
   // 운영 요약 옆에 세우는 집계 카드 — 국가별(국가 칸이 2개국 이상일 때). 채널별은 아래 '채널별 비교' 차트가 맡는다
   const countryCard =
@@ -331,36 +394,67 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
                 )}
               </div>
             </div>
-            <div className="mt-6 overflow-x-auto print:overflow-visible">
-              <table className="w-full text-sm print:text-[11px] [&_tr]:break-inside-avoid">
-                <thead>
-                  <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                    <th className="pb-2 pr-2 font-medium sm:pr-3">월</th>
-                    <th className="pb-2 pr-2 text-right font-medium whitespace-nowrap sm:pr-3">게시</th>
-                    {anyFollowers && <th className="pb-2 pr-2 text-right font-medium whitespace-nowrap sm:pr-3">팔로워 합</th>}
-                    <th className="pb-2 pr-2 text-right font-medium whitespace-nowrap sm:pr-3">반응</th>
-                    {stats.views.total != null && <th className="pb-2 text-right font-medium whitespace-nowrap">조회</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {monthly.total.map((b) => {
-                    const cell = (v: number | null) => (v == null ? <span className="text-xs text-muted-foreground">{b.posts === 0 ? "—" : "미측정"}</span> : fmtFull(v));
-                    return (
-                      <tr key={b.month} className="border-b border-border/60 last:border-0">
-                        <td className="py-2 pr-2 whitespace-nowrap sm:pr-3">
-                          <span className="sm:hidden print:hidden">{b.month.slice(2).replace("-", ".")}</span>
-                          <span className="hidden sm:inline print:inline">{monthLong(b.month)}</span>
-                        </td>
-                        <td className="py-2 pr-2 text-right tabular-nums whitespace-nowrap sm:pr-3">{b.posts}건</td>
-                        {anyFollowers && <td className="py-2 pr-2 text-right tabular-nums whitespace-nowrap sm:pr-3">{cell(b.followers)}</td>}
-                        <td className="py-2 pr-2 text-right tabular-nums whitespace-nowrap sm:pr-3">{cell(b.engagement)}</td>
-                        {stats.views.total != null && <td className="py-2 text-right tabular-nums whitespace-nowrap">{cell(b.views)}</td>}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+          </section>
+        )}
+
+        {/* 월별 성과 표 — 채널마다 달을 가로로, 지표를 세로로. 확인하지 못한 값은 미측정, 잴 것이 없는 칸은 — */}
+        {showLedger && (
+          <section className={`mt-6 ${CARD}`}>
+            <div className={HEAD}>
+              <h2 className={H2}>월별 성과 표</h2>
+              <span className="text-xs text-muted-foreground">
+                게시일 기준 · {ledger.months.length}개월{ledger.undated > 0 ? ` · 게시일 없는 ${ledger.undated}건 제외` : ""}{ledger.clipped ? " · 최근 12개월" : ""}
+              </span>
             </div>
+            <div className="mt-5 space-y-7">
+              {ledger.blocks.map((b) => (
+                <div key={b.channel} className="min-w-0 break-inside-avoid">
+                  <h3 className={H3}>
+                    {ledgerTitle(b.channel)} <span className="font-normal text-muted-foreground">· 게시 {b.posts}건</span>
+                  </h3>
+                  <div className="mt-2 overflow-x-auto print:overflow-visible">
+                    <table className={`w-full text-xs print:text-[10px] ${ledgerDense ? "" : "sm:text-sm"}`}>
+                      <caption className="sr-only">{ledgerTitle(b.channel)} 월별 성과</caption>
+                      <colgroup>
+                        <col style={{ width: `${ledgerLabelPct}%` }} />
+                        {Array.from({ length: ledgerCols }, (_, k) => <col key={k} style={{ width: `${(100 - ledgerLabelPct) / ledgerCols}%` }} />)}
+                      </colgroup>
+                      <thead>
+                        <tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground print:text-[9px]">
+                          <th scope="col" className="pb-2 pr-2 text-left font-medium">지표</th>
+                          {ledger.months.map((m) => (
+                            <th key={m} scope="col" className="pb-2 pl-2 text-right font-medium whitespace-nowrap" title={monthLong(m)}>{ledgerMonthLabel(m)}</th>
+                          ))}
+                          <th scope="col" className="pb-2 pl-3 text-right font-medium whitespace-nowrap text-foreground">합계</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ledgerRows.map((row, i) => {
+                          const line = b.lines[row.key];
+                          return (
+                            <tr key={row.key} className={`border-b last:border-0 ${row.top && i > 0 ? "border-t border-t-border" : ""} border-b-border/60`}>
+                              <th scope="row" className={`py-1.5 pr-2 text-left whitespace-nowrap ${row.strong ? "font-semibold" : "font-normal"}`}>
+                                {row.label}{row.unit && <span className="text-[11px] font-normal text-muted-foreground print:text-[9px]"> ({row.unit})</span>}
+                              </th>
+                              {line.months.map((c, k) => (
+                                <td key={ledger.months[k]} className="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{ledgerCell(c)}</td>
+                              ))}
+                              <td className={`py-1.5 pl-3 text-right tabular-nums whitespace-nowrap ${typeof line.total === "number" ? "font-semibold" : ""}`}>{ledgerCell(line.total)}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
+              게시물 수치는 게시일이 속한 달에 싣습니다. 미측정은 확인하지 못한 값이고, — 는 잴 것이 없는 칸입니다(그 달에 게시가 없거나, 달·채널로 나누지 않고 적은 값).
+              {ledgerDense ? " 딱 떨어지는 큰 금액은 만 단위로 줄여 적었습니다." : ""}
+              {ledger.hasCommon && ledger.blocks.length > 1 ? " 전체에는 채널을 나누지 않고 적은 값이 더해져 있습니다." : ""}
+              {ledger.hasEntries ? " 광고비·체험단 방문·매장 클릭·예약은 운영자가 달마다 적은 값입니다." : ""}
+            </p>
           </section>
         )}
 
@@ -389,7 +483,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
         )}
 
         {/* 성과 지표와 측정 범위 — 확인하지 못한 항목은 미측정. 수치가 하나도 없는(링크만 올린) 보고서에는 표를 세우지 않는다 */}
-        {rows.length > 0 && (measuredCount > 0 || r.ad_spend != null) && (
+        {rows.length > 0 && (measuredCount > 0 || adSpend != null) && (
           <section className={`mt-6 ${CARD}`}>
             <div className={HEAD}>
               <h2 className={H2}>성과 지표</h2>
@@ -418,7 +512,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
                     <td className="py-2.5 pr-3 font-medium whitespace-nowrap">{x.l}</td>
                     <td className="py-2.5 pr-3 text-right tabular-nums">{x.v == null ? <Unmeasured /> : fmtFull(x.v)}</td>
                     <td className="hidden py-2.5 pr-3 text-right text-xs text-muted-foreground sm:table-cell print:table-cell">—</td>
-                    <td className="py-2.5 pl-3 text-xs text-muted-foreground">{x.v == null ? "매장 통계 없음" : "매장 통계 기준"}</td>
+                    <td className="py-2.5 pl-3 text-xs text-muted-foreground">{x.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -431,7 +525,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
         )}
 
         {/* 광고비 효율 — 광고비가 입력된 보고서만 */}
-        {cost && r.ad_spend != null && (
+        {cost && adSpend != null && (
           <section className={`mt-6 ${CARD}`}>
             <div className={HEAD}>
               <h2 className={H2}>광고비 효율</h2>
@@ -439,7 +533,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3 break-inside-avoid md:grid-cols-4 print:grid-cols-4">
               {[
-                { l: "광고비", v: fmtWon(r.ad_spend), s: period ? "진행 기간 합계" : "보고서 전체" },
+                { l: "광고비", v: fmtWon(adSpend), s: r.ad_spend == null ? "월별 입력 합계" : period ? "진행 기간 합계" : "보고서 전체" },
                 { l: "게시 1건당", v: cost.perPost == null ? null : fmtWon(cost.perPost), s: `게시 ${rows.length}건` },
                 { l: "반응 1건당", v: cost.perEngagement == null ? null : fmtWon(cost.perEngagement), s: eng.total != null ? `반응 ${fmtNum(eng.total)}` : "반응 수치 없음" },
                 cost.perMille != null || cost.perView == null
@@ -506,7 +600,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
                     {anyDate && <th className="pb-2 pr-3 font-medium">게시일</th>}
                     {anyCountry && <th className="pb-2 pr-3 font-medium">국가</th>}
                     <th className="pb-2 pr-3 font-medium">채널</th>
-                    {anyCreatorInfo && <th className="pb-2 pr-3 font-medium">크리에이터</th>}
+                    {anyCreatorInfo && <th className="pb-2 pr-3 font-medium whitespace-nowrap">크리에이터</th>}
                     {anyFollowers && <th className="pb-2 pr-3 font-medium whitespace-nowrap">팔로워</th>}
                     <th className="pb-2 pr-3 font-medium">리뷰</th>
                     {anyReactions && <th className="pb-2 pr-3 font-medium">반응</th>}
@@ -521,7 +615,7 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
                       {anyCountry && <td className="py-2.5 pr-3 whitespace-nowrap">{countryLabel(x.country) || "—"}</td>}
                       <td className="py-2.5 pr-3 whitespace-nowrap print:whitespace-normal">{channelLabel(x.channel)}</td>
                       {anyCreatorInfo && (
-                        <td className="py-2.5 pr-3">
+                        <td className="min-w-[4.5rem] break-keep py-2.5 pr-3">
                           {x.creator_url ? (
                             <a href={x.creator_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline underline-offset-2">
                               {x.creator_name || hostOf(x.creator_url)} <ExternalLink className="size-3" />
@@ -550,7 +644,8 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
                             x.impressions != null ? `노출 ${fmtNum(x.impressions)}` : null,
                             x.views != null ? `조회 ${fmtNum(x.views)}` : null,
                           ].filter(Boolean).map((s, i) => (
-                            <span key={i} className="whitespace-nowrap">{i > 0 ? " · " : ""}{s}</span>
+                            // 구분점은 묶음 밖에 둔다 — 수치가 여섯 개까지 붙어도 항목 사이에서 줄이 바뀌게
+                            <Fragment key={i}>{i > 0 ? " · " : ""}<span className="whitespace-nowrap">{s}</span></Fragment>
                           ))}
                           {x.likes == null && x.comments == null && x.saves == null && x.shares == null && x.impressions == null && x.views == null ? "미측정" : null}
                         </td>
