@@ -45,6 +45,9 @@ export function prefillFromCampaign(c: CampaignOption): ReviewReportInput {
     period_end: d(c.experience_end) ?? d(c.recruit_end),
     recruit_count: c.recruit_count,
     memo: null,
+    ad_spend: null,
+    store_clicks: null,
+    bookings: null,
   };
 }
 
@@ -56,4 +59,7 @@ export const EMPTY_INPUT: ReviewReportInput = {
   period_end: null,
   recruit_count: null,
   memo: null,
+  ad_spend: null,
+  store_clicks: null,
+  bookings: null,
 };

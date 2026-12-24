@@ -29,12 +29,12 @@ export default async function EditReviewReportPage({
   const [{ data: report }, { data: rows }] = await Promise.all([
     supabase
       .from("review_reports")
-      .select("id, token, campaign_id, title, business_name, period_start, period_end, recruit_count, memo, is_public, created_at, updated_at")
+      .select("id, token, campaign_id, title, business_name, period_start, period_end, recruit_count, memo, ad_spend, store_clicks, bookings, is_public, created_at, updated_at")
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("review_report_rows")
-      .select("id, seq, channel, creator_name, creator_url, post_url, posted_at, followers, likes, comments, views, note, country")
+      .select("id, seq, channel, creator_name, creator_url, post_url, posted_at, followers, likes, comments, views, impressions, saves, shares, note, country")
       .eq("report_id", id)
       .order("seq"),
   ]);
@@ -67,6 +67,9 @@ export default async function EditReviewReportPage({
           period_end: report.period_end,
           recruit_count: report.recruit_count,
           memo: report.memo,
+          ad_spend: report.ad_spend,
+          store_clicks: report.store_clicks,
+          bookings: report.bookings,
         }}
         existingRows={(rows ?? []) as ExistingRow[]}
       />

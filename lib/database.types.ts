@@ -1524,12 +1524,15 @@ export type Database = {
           creator_url: string | null
           followers: number | null
           id: string
+          impressions: number | null
           likes: number | null
           note: string | null
           post_url: string
           posted_at: string | null
           report_id: string
+          saves: number | null
           seq: number
+          shares: number | null
           views: number | null
         }
         Insert: {
@@ -1541,12 +1544,15 @@ export type Database = {
           creator_url?: string | null
           followers?: number | null
           id?: string
+          impressions?: number | null
           likes?: number | null
           note?: string | null
           post_url: string
           posted_at?: string | null
           report_id: string
+          saves?: number | null
           seq: number
+          shares?: number | null
           views?: number | null
         }
         Update: {
@@ -1558,12 +1564,15 @@ export type Database = {
           creator_url?: string | null
           followers?: number | null
           id?: string
+          impressions?: number | null
           likes?: number | null
           note?: string | null
           post_url?: string
           posted_at?: string | null
           report_id?: string
+          saves?: number | null
           seq?: number
+          shares?: number | null
           views?: number | null
         }
         Relationships: [
@@ -1578,6 +1587,8 @@ export type Database = {
       }
       review_reports: {
         Row: {
+          ad_spend: number | null
+          bookings: number | null
           business_name: string
           campaign_id: string | null
           created_at: string
@@ -1588,11 +1599,14 @@ export type Database = {
           period_end: string | null
           period_start: string | null
           recruit_count: number | null
+          store_clicks: number | null
           title: string
           token: string
           updated_at: string
         }
         Insert: {
+          ad_spend?: number | null
+          bookings?: number | null
           business_name?: string
           campaign_id?: string | null
           created_at?: string
@@ -1603,11 +1617,14 @@ export type Database = {
           period_end?: string | null
           period_start?: string | null
           recruit_count?: number | null
+          store_clicks?: number | null
           title: string
           token?: string
           updated_at?: string
         }
         Update: {
+          ad_spend?: number | null
+          bookings?: number | null
           business_name?: string
           campaign_id?: string | null
           created_at?: string
@@ -1618,6 +1635,7 @@ export type Database = {
           period_end?: string | null
           period_start?: string | null
           recruit_count?: number | null
+          store_clicks?: number | null
           title?: string
           token?: string
           updated_at?: string

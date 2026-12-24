@@ -20,6 +20,10 @@ export type ReviewReportInput = {
   period_end: string | null;
   recruit_count: number | null;
   memo: string | null;
+  /** 광고비(원)·매장 클릭·예약 — 게시물이 아니라 보고서 전체에 붙는 값. 비우면 보고서에 '미측정' */
+  ad_spend: number | null;
+  store_clicks: number | null;
+  bookings: number | null;
 };
 
 const MAX_ROWS = 500;
@@ -38,6 +42,12 @@ async function guard(): Promise<Guard> {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** 선택 입력 숫자 — 비었으면 null(미측정), 0 이상의 정수가 아니면 false */
+function optionalCount(v: unknown, max: number): number | null | false {
+  if (v == null || v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= max ? n : false;
+}
 function cleanInput(raw: ReviewReportInput): { ok: true; value: ReviewReportInput } | { ok: false; error: string } {
   const title = (raw.title ?? "").trim();
   if (!title) return { ok: false, error: "보고서 제목을 입력해주세요." };
@@ -55,7 +65,13 @@ function cleanInput(raw: ReviewReportInput): { ok: true; value: ReviewReportInpu
     recruit_count = n;
   }
   const memo = (raw.memo ?? "").trim().slice(0, 1000) || null;
-  return { ok: true, value: { title, business_name, campaign_id, period_start, period_end, recruit_count, memo } };
+  const ad_spend = optionalCount(raw.ad_spend, 100_000_000_000);
+  if (ad_spend === false) return { ok: false, error: "광고비는 0 이상의 숫자(원)로 입력해주세요." };
+  const store_clicks = optionalCount(raw.store_clicks, 2_000_000_000);
+  if (store_clicks === false) return { ok: false, error: "매장 클릭 수는 0 이상의 정수로 입력해주세요." };
+  const bookings = optionalCount(raw.bookings, 2_000_000_000);
+  if (bookings === false) return { ok: false, error: "예약 수는 0 이상의 정수로 입력해주세요." };
+  return { ok: true, value: { title, business_name, campaign_id, period_start, period_end, recruit_count, memo, ad_spend, store_clicks, bookings } };
 }
 
 type RowPayload = {
@@ -69,6 +85,9 @@ type RowPayload = {
   likes: number | null;
   comments: number | null;
   views: number | null;
+  impressions: number | null;
+  saves: number | null;
+  shares: number | null;
   note: string | null;
   country: string | null;
 };
@@ -97,6 +116,9 @@ function cleanRows(rows: ReviewImportRow[]): { ok: true; rows: RowPayload[] } | 
       likes: clampCount(r.likes),
       comments: clampCount(r.comments),
       views: clampCount(r.views),
+      impressions: clampCount(r.impressions),
+      saves: clampCount(r.saves),
+      shares: clampCount(r.shares),
       note: clip(r.note, 500),
       country: normalizeCountry(r.country ?? null),
     })),
@@ -184,7 +206,7 @@ export async function replaceReviewReportRows(id: string, rows: ReviewImportRow[
   // 기존 행을 백업해 두고 교체 — 새 행 저장이 실패하면 되돌린다
   const { data: backup } = await g.supabase
     .from("review_report_rows")
-    .select("seq, channel, creator_name, creator_url, post_url, posted_at, followers, likes, comments, views, note, country")
+    .select("seq, channel, creator_name, creator_url, post_url, posted_at, followers, likes, comments, views, impressions, saves, shares, note, country")
     .eq("report_id", rid);
   const { error: delErr } = await g.supabase.from("review_report_rows").delete().eq("report_id", rid);
   if (delErr) return { ok: false as const, error: dbErrorWith("기존 행을 지우지 못했습니다", delErr) };

@@ -4,7 +4,7 @@
  */
 export type ReviewChannel =
   | "instagram" | "xiaohongshu" | "youtube" | "tiktok" | "naver_blog" | "naver_cafe" | "naver"
-  | "threads" | "douyin" | "weibo" | "facebook" | "x" | "lemon8" | "tistory" | "brunch" | "kakao" | "other";
+  | "threads" | "douyin" | "weibo" | "dianping" | "facebook" | "x" | "lemon8" | "tistory" | "brunch" | "kakao" | "other";
 
 export const CHANNEL_LABEL: Record<ReviewChannel, string> = {
   instagram: "Instagram",
@@ -17,6 +17,7 @@ export const CHANNEL_LABEL: Record<ReviewChannel, string> = {
   threads: "Threads",
   douyin: "Douyin (抖音)",
   weibo: "Weibo (微博)",
+  dianping: "따중디엔핑 (大众点评)",
   facebook: "Facebook",
   x: "X (Twitter)",
   lemon8: "Lemon8",
@@ -34,7 +35,8 @@ export function channelLabel(ch: string | null | undefined): string {
 
 const HOST_RULES: [RegExp, ReviewChannel][] = [
   [/(^|\.)instagram\.com$/i, "instagram"],
-  [/(^|\.)(xiaohongshu\.com|xhslink\.com|xhscdn\.com)$/i, "xiaohongshu"],
+  [/(^|\.)(xiaohongshu\.com|xhslink\.(com|cn)|xhscdn\.com|rednote\.com)$/i, "xiaohongshu"],
+  [/(^|\.)(dianping\.com|dpurl\.cn)$/i, "dianping"],
   [/(^|\.)(youtube\.com|youtu\.be)$/i, "youtube"],
   [/(^|\.)tiktok\.com$/i, "tiktok"],
   [/^(m\.)?blog\.naver\.com$/i, "naver_blog"],
@@ -78,6 +80,7 @@ export function normalizeChannelText(text: string | null | undefined): ReviewCha
   const s = (text ?? "").trim().toLowerCase();
   if (!s) return null;
   if (/小红书|xiaohongshu|xhs|샤오홍슈|rednote|red\s*note/.test(s)) return "xiaohongshu";
+  if (/大众点评|大眾點評|点评|dianping|디엔핑|디앤핑|디엔삥/.test(s)) return "dianping";
   if (/insta|인스타|^ig$/.test(s)) return "instagram";
   if (/youtube|유튜브|쇼츠|shorts/.test(s)) return "youtube";
   if (/tiktok|틱톡|抖音|douyin/.test(s)) return /抖音|douyin/.test(s) ? "douyin" : "tiktok";
@@ -110,6 +113,7 @@ export function isProfileUrl(url: string): boolean {
   if (/youtube\.com$/i.test(host)) return segs.length >= 1 && (/^@/.test(segs[0]) || ["channel", "c", "user"].includes(segs[0])) && segs.length <= 2 && !["watch", "shorts"].includes(segs[0]);
   if (/tiktok\.com$/i.test(host)) return segs.length === 1 && /^@/.test(segs[0]);
   if (/xiaohongshu\.com$/i.test(host)) return segs[0] === "user" && segs[1] === "profile";
+  if (/xhslink\.(com|cn)$/i.test(host)) return segs[0] === "m"; // 공유 단축 주소 — /m/ 은 계정, /o/·/a/ 는 노트
   if (/threads\.(net|com)$/i.test(host)) return segs.length === 1 && /^@/.test(segs[0]);
   if (/^(m\.)?blog\.naver\.com$/i.test(host)) return segs.length === 1;
   if (/(x\.com|twitter\.com)$/i.test(host)) return segs.length === 1;

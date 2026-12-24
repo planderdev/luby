@@ -30,6 +30,9 @@ export type ExistingRow = {
   likes: number | null;
   comments: number | null;
   views: number | null;
+  impressions: number | null;
+  saves: number | null;
+  shares: number | null;
   note: string | null;
   country: string | null;
 };
@@ -39,7 +42,35 @@ type Preview = { sheets: string[]; sheet: string; mode: "header" | "links"; rows
 const INPUT = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent";
 const LABEL = "block text-xs font-medium text-muted-foreground";
 const fmt = (n: number | null) => (n == null ? "—" : n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, "")}만` : n.toLocaleString());
-const TEMPLATE_CSV = "﻿이름,국가,채널,리뷰 링크,팔로워,좋아요,게시일,비고\n김하늘,한국,인스타그램,https://www.instagram.com/p/XXXX/,12000,350,2026-10-21,릴스\n王小美,중국,샤오홍슈,https://www.xiaohongshu.com/explore/XXXX,25000,1200,2026-10-22,노트\n";
+type MetricFields = { likes: number | null; comments: number | null; saves: number | null; shares: number | null; impressions: number | null; views: number | null };
+const joinMetrics = (parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
+/** 표의 '반응 · 노출' 칸 — 값이 든 수치만, 반응(좋아요·댓글·저장·공유)과 노출·조회를 두 줄로 나눠 보여준다 */
+function MetricCell({ r }: { r: MetricFields }) {
+  const reaction = joinMetrics([
+    r.likes != null ? `♥ ${fmt(r.likes)}` : null,
+    r.comments != null ? `💬 ${fmt(r.comments)}` : null,
+    r.saves != null ? `저장 ${fmt(r.saves)}` : null,
+    r.shares != null ? `공유 ${fmt(r.shares)}` : null,
+  ]);
+  const exposure = joinMetrics([
+    r.impressions != null ? `노출 ${fmt(r.impressions)}` : null,
+    r.views != null ? `조회 ${fmt(r.views)}` : null,
+  ]);
+  if (!reaction && !exposure) return <span className="text-muted-foreground">미측정</span>;
+  return (
+    <>
+      {reaction && <span className="block whitespace-nowrap">{reaction}</span>}
+      {exposure && <span className="block whitespace-nowrap text-muted-foreground">{exposure}</span>}
+    </>
+  );
+}
+/** 선택 숫자 입력 — 쉼표·공백·'원' 을 떼고 숫자로. 빈칸은 null(미측정) */
+const numOrNull = (s: string) => {
+  const v = s.replace(/[,\s원]/g, "");
+  return v === "" ? null : Number(v);
+};
+const numText = (n: number | null) => (n == null ? "" : n.toLocaleString("ko-KR"));
+const TEMPLATE_CSV = "﻿이름,국가,채널,리뷰 링크,팔로워,노출,조회수,좋아요,댓글,저장,공유,게시일,비고\n김하늘,한국,인스타그램,https://www.instagram.com/p/XXXX/,12000,18500,9200,350,24,41,12,2026-10-21,릴스\n王小美,중국,샤오홍슈,https://www.xiaohongshu.com/explore/XXXX,25000,,,1200,86,430,,2026-10-22,노트 (노출·조회·공유는 확인 못 함 → 빈칸)\n";
 
 /**
  * 결과 보고서 편집기 — 만들기(create)·편집(edit) 공용.
@@ -76,6 +107,9 @@ export function ReviewReportEditor({
     period_end: initial.period_end ?? "",
     recruit: initial.recruit_count == null ? "" : String(initial.recruit_count),
     memo: initial.memo ?? "",
+    ad_spend: numText(initial.ad_spend),
+    store_clicks: numText(initial.store_clicks),
+    bookings: numText(initial.bookings),
   });
   const [preview, setPreview] = useState<Preview | null>(null);
   const [isPublic, setIsPublic] = useState(initialPublic);
@@ -98,6 +132,9 @@ export function ReviewReportEditor({
       period_end: form.period_end || null,
       recruit_count: form.recruit.trim() === "" ? null : Number(form.recruit),
       memo: form.memo || null,
+      ad_spend: numOrNull(form.ad_spend),
+      store_clicks: numOrNull(form.store_clicks),
+      bookings: numOrNull(form.bookings),
     };
   }
   function pickCampaign(id: string) {
@@ -203,7 +240,7 @@ export function ReviewReportEditor({
         <div>
           <h2 className="text-lg font-semibold tracking-tight">{mode === "create" ? "리뷰 링크 엑셀" : "리뷰 링크 교체"}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            리뷰(게시물) 링크가 든 시트를 올리세요. 열 이름이 있으면 이름·국가·채널·팔로워·좋아요·게시일·비고까지 읽고, 없으면 링크만으로도 만듭니다.
+            리뷰(게시물) 링크가 든 시트를 올리세요. 열 이름이 있으면 이름·국가·채널·게시일과 팔로워·노출·조회·좋아요·댓글·저장·공유 수치까지 읽고, 없으면 링크만으로도 만듭니다.
           </p>
         </div>
       </div>
@@ -217,7 +254,7 @@ export function ReviewReportEditor({
         </a>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        열 이름 자동 인식: 이름 · 국가 · 채널 · 리뷰 링크(URL) · 계정 링크 · 팔로워 · 좋아요 · 댓글 · 조회수 · 게시일 · 비고 (한/중/영 표기 모두 가능, 최대 500행). 국가는 한국·일본·중국·Japan·韩国 같은 표기를 깃발로 바꿔 보여줍니다.
+        열 이름 자동 인식: 이름 · 국가 · 채널 · 리뷰 링크(URL) · 계정 링크 · 팔로워 · 노출 · 조회수 · 좋아요 · 댓글 · 저장 · 공유 · 게시일 · 비고 (한/중/영 표기 모두 가능, 최대 500행). 확인하지 못한 수치는 0 을 넣지 말고 비워 두세요 — 보고서에 미측정으로 표시됩니다. 국가는 한국·일본·중국·Japan·韩国 같은 표기를 깃발로 바꿔 보여줍니다.
       </p>
 
       {preview && (
@@ -249,7 +286,7 @@ export function ReviewReportEditor({
             <table className="w-full min-w-[720px]">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="pb-1 pr-3">#</th>{previewHasCountry && <th className="pb-1 pr-3">국가</th>}<th className="pb-1 pr-3">채널</th><th className="pb-1 pr-3">크리에이터</th><th className="pb-1 pr-3">리뷰 링크</th><th className="pb-1 pr-3">팔로워</th><th className="pb-1 pr-3">좋아요</th><th className="pb-1 pr-3">게시일</th><th className="pb-1">비고</th>
+                  <th className="pb-1 pr-3">#</th>{previewHasCountry && <th className="pb-1 pr-3">국가</th>}<th className="pb-1 pr-3">채널</th><th className="pb-1 pr-3">크리에이터</th><th className="pb-1 pr-3">리뷰 링크</th><th className="pb-1 pr-3">팔로워</th><th className="pb-1 pr-3">반응 · 노출</th><th className="pb-1 pr-3">게시일</th><th className="pb-1">비고</th>
                 </tr>
               </thead>
               <tbody>
@@ -261,8 +298,8 @@ export function ReviewReportEditor({
                     <td className="py-1 pr-3 max-w-[160px] truncate">{r.creator_name ?? (r.creator_url ? hostOf(r.creator_url) : "—")}</td>
                     <td className="py-1 pr-3 max-w-[220px] truncate" title={r.post_url ?? ""}>{r.post_url ? r.post_url.replace(/^https?:\/\//, "") : r.errors.join(", ")}</td>
                     <td className="py-1 pr-3 tabular-nums">{fmt(r.followers)}</td>
-                    <td className="py-1 pr-3 tabular-nums">{fmt(r.likes)}</td>
-                    <td className="py-1 pr-3 tabular-nums">{r.posted_at ?? "—"}</td>
+                    <td className="py-1 pr-3 tabular-nums"><MetricCell r={r} /></td>
+                    <td className="py-1 pr-3 tabular-nums whitespace-nowrap">{r.posted_at ?? "—"}</td>
                     <td className="py-1 max-w-[180px] truncate">{r.note ?? ""}</td>
                   </tr>
                 ))}
@@ -309,6 +346,25 @@ export function ReviewReportEditor({
         <div>
           <label htmlFor="rr-recruit" className={LABEL}>모집 인원 (선택)</label>
           <input id="rr-recruit" type="number" min={0} max={100000} inputMode="numeric" value={form.recruit} onChange={(e) => setForm({ ...form, recruit: e.target.value })} placeholder="참여율 계산에 씁니다" className={`mt-1 ${INPUT}`} />
+        </div>
+        <div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label htmlFor="rr-spend" className={LABEL}>광고비 (원)</label>
+              <input id="rr-spend" inputMode="numeric" value={form.ad_spend} onChange={(e) => setForm({ ...form, ad_spend: e.target.value })} placeholder="예: 4,400,000" className={`mt-1 ${INPUT}`} />
+            </div>
+            <div>
+              <label htmlFor="rr-clicks" className={LABEL}>매장 클릭</label>
+              <input id="rr-clicks" inputMode="numeric" value={form.store_clicks} onChange={(e) => setForm({ ...form, store_clicks: e.target.value })} placeholder="미측정" className={`mt-1 ${INPUT}`} />
+            </div>
+            <div>
+              <label htmlFor="rr-bookings" className={LABEL}>예약</label>
+              <input id="rr-bookings" inputMode="numeric" value={form.bookings} onChange={(e) => setForm({ ...form, bookings: e.target.value })} placeholder="미측정" className={`mt-1 ${INPUT}`} />
+            </div>
+          </div>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            선택 입력 — 광고비를 넣으면 보고서에 게시·반응 1건당 비용이 계산됩니다. 매장 클릭·예약은 플랫폼 매장 통계에서 옮겨 적고, 확인하지 못했으면 비워 두세요(보고서에 미측정으로 표시).
+          </p>
         </div>
         <div>
           <label htmlFor="rr-memo" className={LABEL}>운영 요약 (선택, 보고서 상단에 표시)</label>
@@ -358,9 +414,9 @@ export function ReviewReportEditor({
 
       {msg && <p role="status" className={`text-sm ${msg.kind === "ok" ? "text-success" : "text-danger"}`}>{msg.text}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
-        {formCard}
-        <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <div className="min-w-0">{formCard}</div>
+        <div className="min-w-0 space-y-6">
           {uploadCard}
           {mode === "create" && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl glass-card px-6 py-4">
@@ -385,7 +441,7 @@ export function ReviewReportEditor({
                   <table className="w-full min-w-[640px] text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                        <th className="pb-2 pr-3 font-medium">#</th>{existingHasCountry && <th className="pb-2 pr-3 font-medium">국가</th>}<th className="pb-2 pr-3 font-medium">채널</th><th className="pb-2 pr-3 font-medium">크리에이터</th><th className="pb-2 pr-3 font-medium">리뷰</th><th className="pb-2 pr-3 font-medium">팔로워</th><th className="pb-2 pr-3 font-medium">좋아요</th><th className="pb-2 pr-3 font-medium">게시일</th><th className="pb-2 font-medium"></th>
+                        <th className="pb-2 pr-3 font-medium">#</th>{existingHasCountry && <th className="pb-2 pr-3 font-medium">국가</th>}<th className="pb-2 pr-3 font-medium">채널</th><th className="pb-2 pr-3 font-medium whitespace-nowrap">크리에이터</th><th className="pb-2 pr-3 font-medium whitespace-nowrap">리뷰</th><th className="pb-2 pr-3 font-medium">팔로워</th><th className="pb-2 pr-3 font-medium">반응 · 노출</th><th className="pb-2 pr-3 font-medium">게시일</th><th className="pb-2 font-medium"></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -393,14 +449,14 @@ export function ReviewReportEditor({
                         <tr key={r.id} className="border-b border-border/60 last:border-0">
                           <td className="py-2 pr-3 tabular-nums text-muted-foreground">{r.seq}</td>
                           {existingHasCountry && <td className="py-2 pr-3 whitespace-nowrap">{countryLabel(r.country) || "—"}</td>}
-                          <td className="py-2 pr-3 whitespace-nowrap">{channelLabel(r.channel)}</td>
-                          <td className="py-2 pr-3 max-w-[160px] truncate">
+                          <td className="py-2 pr-3 whitespace-nowrap" title={channelLabel(r.channel)}>{channelLabel(r.channel).replace(/\s*\(.*\)$/, "")}</td>
+                          <td className="py-2 pr-3 max-w-[120px] truncate">
                             {r.creator_url ? <a href={r.creator_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{r.creator_name ?? hostOf(r.creator_url)}</a> : (r.creator_name ?? "—")}
                           </td>
-                          <td className="py-2 pr-3"><a href={r.post_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs underline underline-offset-2">보기 <ExternalLink className="size-3" /></a></td>
+                          <td className="py-2 pr-3"><a href={r.post_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap text-xs underline underline-offset-2">보기 <ExternalLink className="size-3" /></a></td>
                           <td className="py-2 pr-3 tabular-nums">{fmt(r.followers)}</td>
-                          <td className="py-2 pr-3 tabular-nums">{fmt(r.likes)}</td>
-                          <td className="py-2 pr-3 tabular-nums text-muted-foreground">{r.posted_at ?? "—"}</td>
+                          <td className="py-2 pr-3 text-xs tabular-nums"><MetricCell r={r} /></td>
+                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap text-muted-foreground">{r.posted_at ?? "—"}</td>
                           <td className="py-2 text-right"><button type="button" onClick={() => removeRow(r.id)} disabled={pending} aria-label="행 삭제" className="text-muted-foreground hover:text-danger"><Trash2 className="size-3.5" /></button></td>
                         </tr>
                       ))}

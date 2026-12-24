@@ -9,6 +9,7 @@ import { countryCode, normalizeCountry } from "./review-countries";
  *  - header: 첫 20행 안에서 '리뷰 링크·계정·이름·팔로워·좋아요…' 같은 열 이름(한/중/영)을 찾아 열을 매핑
  *  - links : 열 이름이 없거나 못 알아들으면 '강제' 모드 — 행 안의 URL 을 찾아 게시물/계정 링크로 삼고,
  *            짧은 글자 칸을 이름으로 쓴다. 링크만 있으면 무조건 보고서를 만든다는 원칙.
+ * 수치 열: 팔로워·좋아요·댓글·조회수·노출·저장·공유. '좋아요·저장'처럼 합쳐 적은 열은 앞에 나온 이름(좋아요)으로 읽는다.
  * 숫자는 1,234 · 1.2만 · 3.5K · 1M · 2万 표기를 모두 정수로 바꾼다.
  */
 export type ReviewImportRow = {
@@ -22,13 +23,17 @@ export type ReviewImportRow = {
   likes: number | null;
   comments: number | null;
   views: number | null;
+  /** 노출·저장·공유 — 플랫폼 통계에서 옮겨 적은 값. 열이 없으면 null(보고서에 '미측정') */
+  impressions: number | null;
+  saves: number | null;
+  shares: number | null;
   note: string | null;
   /** 국가 — 알려진 나라는 2자 코드(KR·JP·CN…), 아니면 원문 */
   country: string | null;
   errors: string[];
 };
 
-type Key = "seq" | "posted_at" | "channel" | "country" | "followers" | "likes" | "comments" | "views" | "creator_url" | "creator_name" | "post_url" | "note";
+type Key = "seq" | "posted_at" | "channel" | "country" | "followers" | "likes" | "comments" | "views" | "impressions" | "saves" | "shares" | "creator_url" | "creator_name" | "post_url" | "note";
 
 /** 우선순위 순서 — 한 칸은 처음 맞는 키 하나에만 배정된다 ('계정 링크' 는 creator_url, '리뷰 링크' 는 post_url) */
 const COLUMN_KEYS: [Key, RegExp][] = [
@@ -40,6 +45,9 @@ const COLUMN_KEYS: [Key, RegExp][] = [
   ["likes", /좋아요|하트|공감|点赞|like/i],
   ["comments", /댓글|评论|comment/i],
   ["views", /조회|재생|播放|浏览|(?<!re)view/i], // 'Review URL' 의 view 는 제외
+  ["impressions", /노출|曝光|展现|展現|impression/i],
+  ["saves", /저장|스크랩|북마크|收藏|bookmark|saves?\b/i],
+  ["shares", /^(?!.*(링크|주소|url|link|链接)).*(공유|리포스트|转发|轉發|分享|shares?\b|repost)/i], // '공유 링크' 는 게시물 주소 열이다
   ["creator_url", /계정|프로필|账号|账户|profile|account|主页|(채널|크리에이터|인플루언서|creator|influencer|리뷰어|blogger|블로거)\s*(링크|url|주소|link)/i],
   ["creator_name", /이름|닉네임|성명|크리에이터|인플루언서|리뷰어|블로거|name|nick|creator|influencer|reviewer|blogger|名称|昵称|达人|博主/i],
   ["post_url", /리뷰|review|업로드|게시|콘텐츠|포스팅|포스트|post|url|링크|link|发布|笔记|链接|주소|영상|video|노트/i],
@@ -176,6 +184,9 @@ export function parseReviewReportFile(buf: ArrayBuffer, sheetName?: string): Par
         likes: toCount(get("likes")),
         comments: toCount(get("comments")),
         views: toCount(get("views")),
+        impressions: toCount(get("impressions")),
+        saves: toCount(get("saves")),
+        shares: toCount(get("shares")),
         note: text("note") || null,
         country: normalizeCountry(text("country")),
         errors: [],
@@ -212,6 +223,9 @@ export function parseReviewReportFile(buf: ArrayBuffer, sheetName?: string): Par
       likes: numbers.length >= 2 ? Math.round(numbers[1]) : null,
       comments: null,
       views: null,
+      impressions: null,
+      saves: null,
+      shares: null,
       note: null,
       country: countryCell ? countryCode(countryCell) : null,
       errors: [],
