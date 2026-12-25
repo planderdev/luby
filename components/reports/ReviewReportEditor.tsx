@@ -25,6 +25,7 @@ import {
 } from "@/app/dashboard/reports/actions";
 import { ReportRowForm } from "./ReportRowForm";
 import { ReportMonthForm } from "./ReportMonthForm";
+import { ReportProofs, type ExistingProof } from "./ReportProofs";
 import { prefillFromCampaign, type CampaignOption } from "@/app/dashboard/reports/campaign-options";
 
 export type ExistingRow = {
@@ -118,6 +119,7 @@ export function ReviewReportEditor({
   initial,
   existingRows = [],
   existingMonths = [],
+  existingProofs = [],
 }: {
   mode: "create" | "edit";
   reportId?: string;
@@ -129,6 +131,8 @@ export function ReviewReportEditor({
   initial: ReviewReportInput;
   existingRows?: ExistingRow[];
   existingMonths?: ExistingMonth[];
+  /** 증빙 자료(플랫폼 통계 캡처) — 편집 화면에서만 */
+  existingProofs?: ExistingProof[];
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -579,6 +583,16 @@ export function ReviewReportEditor({
     </section>
   );
 
+  const proofsCard = mode === "edit" && reportId && (
+    <ReportProofs
+      reportId={reportId}
+      proofs={existingProofs}
+      months={monthChoices()}
+      reportChannels={reportChannelKeys.map((key) => ({ key, label: channelLabel(key) }))}
+      otherChannels={Object.entries(CHANNEL_LABEL).filter(([key]) => key !== "other" && !reportChannelKeys.includes(key)).map(([key, label]) => ({ key, label }))}
+    />
+  );
+
   return (
     <div className="mt-8 space-y-6">
       {mode === "edit" && url && (
@@ -616,6 +630,7 @@ export function ReviewReportEditor({
         <div className="min-w-0 space-y-6">
           {formCard}
           {monthsCard}
+          {proofsCard}
         </div>
         <div className="min-w-0 space-y-6">
           {uploadCard}

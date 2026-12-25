@@ -1561,6 +1561,59 @@ export type Database = {
           },
         ]
       }
+      review_report_proofs: {
+        Row: {
+          bytes: number | null
+          caption: string
+          channel: string
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          month: string | null
+          path: string
+          report_id: string
+          updated_at: string
+          width: number | null
+        }
+        Insert: {
+          bytes?: number | null
+          caption?: string
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          month?: string | null
+          path: string
+          report_id: string
+          updated_at?: string
+          width?: number | null
+        }
+        Update: {
+          bytes?: number | null
+          caption?: string
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          month?: string | null
+          path?: string
+          report_id?: string
+          updated_at?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_report_proofs_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "review_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_report_rows: {
         Row: {
           channel: string
@@ -2217,6 +2270,10 @@ export type Database = {
       get_review_report: {
         Args: { p_token: string }
         Returns: Json
+      }
+      get_review_report_proof: {
+        Args: { p_id: string; p_token: string }
+        Returns: string
       }
       get_seeding_status: {
         Args: { p_token: string }

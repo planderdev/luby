@@ -84,6 +84,8 @@ export type ReviewReportData = {
   } | null;
   /** 월별 운영 지표 — (달, 채널)마다 광고비·체험단 방문·매장 클릭·예약. month 는 YYYY-MM, channel '' 은 채널 구분 없음. null 이면 미측정 */
   months?: { month: string; channel: string; ad_spend: number | null; visits: number | null; store_clicks: number | null; bookings: number | null }[];
+  /** 증빙 자료 — 플랫폼 통계 화면 캡처. month 는 YYYY-MM 또는 null, channel '' 은 채널 구분 없음. 파일은 proofBase/<id> 로 받는다 */
+  proofs?: { id: string; caption: string; channel: string; month: string | null; width: number | null; height: number | null }[];
   generated_at: string;
 };
 
@@ -136,8 +138,12 @@ const LEDGER_ROWS: { key: LedgerKey; label: string; unit?: string; manual?: bool
  * 성과 측정 표시(2026-12-24): 월별 추이·채널별 비교·성과 지표와 측정 범위·광고비 효율·반응 상위 게시물.
  * 집계는 lib/review-report-stats.ts, 차트 부품은 ReportCharts.tsx. 값이 없는 지표는 0 이 아니라 '미측정'으로 적는다.
  */
-export function ReviewReportView({ data }: { data: ReviewReportData }) {
+/**
+ * @param proofBase 증빙 자료 이미지 주소의 앞부분(/r/<token>/proof). 없으면 증빙 자료 절을 그리지 않는다
+ */
+export function ReviewReportView({ data, proofBase }: { data: ReviewReportData; proofBase?: string }) {
   const { report: r, author, campaign } = data;
+  const proofs = proofBase ? data.proofs ?? [] : [];
   // 예전에 '기타'로 저장된 행은 링크 호스트로 채널을 다시 읽는다 — 나중에 알아보게 된 주소(예: xhslink.cn)가 기타로 남지 않게. 저장값은 건드리지 않는다
   const rows = data.rows.map((x) => (x.channel === "other" ? { ...x, channel: detectChannel(x.post_url) } : x));
   const t = data.totals ?? { posts: 0, creators: 0, followers: 0, likes: 0, comments: 0, views: 0, by_channel: [] };
@@ -658,6 +664,46 @@ export function ReviewReportView({ data }: { data: ReviewReportData }) {
             </div>
           )}
         </section>
+
+        {proofs.length > 0 && (
+          <section className="mt-6 rounded-3xl glass-card p-6 print:border print:border-border print:shadow-none">
+            <div className={HEAD}>
+              <h2 className={H2}>증빙 자료</h2>
+              <span className="text-xs text-muted-foreground">플랫폼 통계 화면 캡처 {proofs.length}장</span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground print:hidden">수치의 근거가 되는 플랫폼 통계 화면입니다. 캡처를 누르면 원본 크기로 열립니다.</p>
+            <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 print:grid-cols-2">
+              {proofs.map((p) => {
+                const src = `${proofBase}/${p.id}`;
+                const tag = [p.month ? `${p.month.slice(0, 4)}년 ${Number(p.month.slice(5, 7))}월` : null, p.channel ? shortChannel(p.channel) : null].filter(Boolean).join(" · ");
+                // 가로로 넓은 화면(PC 통계)은 두 칸을 다 써야 숫자가 읽힌다. 세로 화면(휴대폰 캡처)은 한 칸
+                const wide = !!p.width && !!p.height && p.width / p.height >= 1.25;
+                return (
+                  <figure key={p.id} className={`min-w-0 break-inside-avoid ${wide ? "sm:col-span-2 print:col-span-2" : ""}`}>
+                    <a href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-border bg-muted/40 print:bg-white">
+                      {/* 비공개 파일을 토큰 주소로 받는다 — 이미지 최적화(next/image)를 거치지 않는다 */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={`${tag || "플랫폼 통계"} 캡처${p.caption ? ` — ${p.caption}` : ""}`}
+                        width={p.width ?? undefined}
+                        height={p.height ?? undefined}
+                        className={`mx-auto block h-auto w-auto max-w-full object-contain ${wide ? "max-h-[36rem] print:max-h-[12cm]" : "max-h-[30rem] print:max-h-[11cm]"}`}
+                      />
+                    </a>
+                    {(tag || p.caption) && (
+                      <figcaption className="mt-2 break-keep text-xs leading-relaxed">
+                        {tag && <span className="whitespace-nowrap font-medium">{tag}</span>}
+                        {tag && p.caption ? <span className="text-muted-foreground"> — </span> : null}
+                        {p.caption && <span className="break-words text-muted-foreground">{p.caption}</span>}
+                      </figcaption>
+                    )}
+                  </figure>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {campaign?.is_public && (
           <section className="mt-6 rounded-3xl glass-card p-5 print:hidden">

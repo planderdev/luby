@@ -114,7 +114,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
 
   const { report, review, seeding } = await loadByToken(token);
   if (!report) {
-    if (review) return <ReviewReportView data={review} />;
+    if (review) return <ReviewReportView data={review} proofBase={`/r/${token}/proof`} />;
     if (seeding) return <SeedingStatusView data={seeding} />;
     notFound();
   }

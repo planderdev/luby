@@ -8,6 +8,7 @@ import type { ReviewImportRow } from "@/lib/review-report-import";
 import { normalizeCountry } from "@/lib/review-countries";
 import { cleanRowInput, type ReportRowInput } from "@/lib/review-report-row";
 import { cleanMonthInput, MAX_MONTH_ENTRIES, type ReportMonthInput } from "@/lib/review-report-month";
+import { cleanProofInput, cleanProofMeta, isProofPathOf, MAX_PROOF_BYTES, MAX_PROOFS, PROOF_BUCKET, proofContentType, type ReportProofInput } from "@/lib/review-report-proof";
 
 /**
  * 결과 보고서 — 리뷰 링크 엑셀로 '강제' 생성하는 보고서의 서버 액션.
@@ -344,6 +345,84 @@ export async function deleteReviewReportMonth(id: string, entryId: string) {
   return { ok: true as const };
 }
 
+/**
+ * 증빙 자료(플랫폼 통계 캡처) 한 장 등록.
+ * 파일은 브라우저가 비공개 버킷 report-proofs/{보고서 id}/ 에 먼저 올리고(저장소 권한이 소유자·운영자만 허용),
+ * 여기서는 그 경로가 이 보고서의 것인지, 실제로 올라간 이미지인지 확인한 뒤 줄을 만든다.
+ */
+export async function addReviewReportProof(
+  id: string,
+  file: { path: string; width?: number | null; height?: number | null },
+  input: ReportProofInput,
+) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  if (!rid) return { ok: false as const, error: "보고서를 찾을 수 없습니다." };
+  const missing = { ok: false as const, error: "올린 파일을 찾을 수 없습니다. 다시 올려주세요." };
+  if (!isProofPathOf(file?.path, rid)) return missing;
+  const c = cleanProofInput(input);
+  if (!c.ok) return { ok: false as const, error: c.error, field: c.field };
+  const { data: own } = await g.supabase.from("review_reports").select("id").eq("id", rid).maybeSingle();
+  if (!own) return { ok: false as const, error: "보고서를 찾을 수 없거나 권한이 없습니다." };
+
+  const { count, error: countErr } = await g.supabase.from("review_report_proofs").select("id", { count: "exact", head: true }).eq("report_id", rid);
+  if (countErr) return { ok: false as const, error: dbErrorWith("기존 자료를 읽지 못했습니다", countErr) };
+  if ((count ?? 0) >= MAX_PROOFS) return { ok: false as const, error: `증빙 자료는 보고서 하나에 ${MAX_PROOFS}장까지 올릴 수 있습니다.` };
+
+  // 실제로 올라간 파일인지 내 권한으로 확인한다 — 없는 파일·볼 수 없는 파일이면 실패. 용량·형식은 저장소가 알려준 값을 쓴다
+  const { data: info, error: infoErr } = await g.supabase.storage.from(PROOF_BUCKET).info(file.path);
+  if (infoErr || !info) return missing;
+  const size = typeof info.size === "number" ? info.size : null;
+  if (size != null && size > MAX_PROOF_BYTES) return { ok: false as const, error: "파일이 너무 큽니다. 4MB 이하로 올려주세요." };
+  if (info.contentType && info.contentType !== proofContentType(file.path)) return { ok: false as const, error: "JPG·PNG·WebP 이미지만 올릴 수 있습니다." };
+
+  const meta = cleanProofMeta({ width: file.width, height: file.height, bytes: size });
+  const { data, error } = await g.supabase
+    .from("review_report_proofs")
+    .insert({ report_id: rid, path: file.path, ...c.value, ...meta })
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false as const, error: error.code === "23505" ? "이미 등록된 파일입니다." : dbErrorWith("등록하지 못했습니다", error) };
+  if (!data) return { ok: false as const, error: "등록하지 못했습니다. 다시 시도해주세요." };
+  await touchReport(g, rid);
+  return { ok: true as const, id: data.id };
+}
+
+/** 증빙 자료의 설명·채널·달 수정 — 파일은 그대로 */
+export async function updateReviewReportProof(id: string, proofId: string, input: ReportProofInput) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  const pid = asUuid(proofId);
+  if (!rid || !pid) return { ok: false as const, error: "고칠 자료를 찾을 수 없습니다." };
+  const c = cleanProofInput(input);
+  if (!c.ok) return { ok: false as const, error: c.error, field: c.field };
+  const { data, error } = await g.supabase.from("review_report_proofs").update(c.value).eq("id", pid).eq("report_id", rid).select("id").maybeSingle();
+  if (error) return { ok: false as const, error: dbErrorWith("저장하지 못했습니다", error) };
+  if (!data) return { ok: false as const, error: "고칠 자료를 찾을 수 없거나 권한이 없습니다." };
+  await touchReport(g, rid);
+  return { ok: true as const };
+}
+
+/** 증빙 자료 한 장 삭제 — 줄을 지운 뒤 파일도 지운다(파일 삭제가 실패해도 보고서에서는 이미 빠졌다) */
+export async function deleteReviewReportProof(id: string, proofId: string) {
+  const g = await guard();
+  if (!g.ok) return { ok: false as const, error: g.error };
+  const rid = asUuid(id);
+  const pid = asUuid(proofId);
+  if (!rid || !pid) return { ok: false as const, error: "지울 자료를 찾을 수 없습니다." };
+  const { data, error } = await g.supabase.from("review_report_proofs").delete().eq("id", pid).eq("report_id", rid).select("path").maybeSingle();
+  if (error) return { ok: false as const, error: dbErrorWith("삭제하지 못했습니다", error) };
+  if (!data) return { ok: false as const, error: "지울 자료를 찾을 수 없거나 권한이 없습니다." };
+  if (isProofPathOf(data.path, rid)) {
+    const { error: rmErr } = await g.supabase.storage.from(PROOF_BUCKET).remove([data.path]);
+    if (rmErr) console.error("[report-proofs] 파일 삭제 실패", rid, rmErr.message);
+  }
+  await touchReport(g, rid);
+  return { ok: true as const };
+}
+
 export async function setReviewReportPublic(id: string, on: boolean) {
   const g = await guard();
   if (!g.ok) return { ok: false as const, error: g.error };
@@ -362,9 +441,23 @@ export async function deleteReviewReport(id: string) {
   if (!g.ok) return { ok: false as const, error: g.error };
   const rid = asUuid(id);
   if (!rid) return { ok: false as const, error: "보고서를 찾을 수 없습니다." };
+  // 증빙 자료 파일 경로를 먼저 읽어 둔다 — 보고서가 지워지면 줄도 함께 지워져(FK) 경로를 알 수 없다
+  const { data: proofs } = await g.supabase.from("review_report_proofs").select("path").eq("report_id", rid);
   const { data, error } = await g.supabase.from("review_reports").delete().eq("id", rid).select("id, campaign_id").maybeSingle();
   if (error) return { ok: false as const, error: dbErrorWith("삭제하지 못했습니다", error) };
   if (!data) return { ok: false as const, error: "보고서를 찾을 수 없거나 권한이 없습니다." };
+  // 보고서가 사라진 뒤에는 내 권한으로 그 폴더를 지울 수 없다(저장소 권한이 '소유한 보고서의 폴더'를 본다).
+  // 삭제가 내 권한으로 성공했으니, 이 보고서 폴더 안의 경로만 서버 권한으로 지운다. 실패해도 보고서 삭제는 끝난 것으로 본다.
+  const paths = (proofs ?? []).map((p) => p.path).filter((p) => isProofPathOf(p, rid));
+  if (paths.length > 0) {
+    try {
+      const { getAdminSupabase } = await import("@/lib/supabase/admin");
+      const { error: rmErr } = await getAdminSupabase().storage.from(PROOF_BUCKET).remove(paths);
+      if (rmErr) console.error("[report-proofs] 보고서 삭제 뒤 파일 정리 실패", rid, rmErr.message);
+    } catch (e) {
+      console.error("[report-proofs] 보고서 삭제 뒤 파일 정리 실패", rid, e instanceof Error ? e.message : e);
+    }
+  }
   revalidatePath("/dashboard/reports");
   if (data.campaign_id) revalidatePath(`/dashboard/campaigns/${data.campaign_id}`);
   return { ok: true as const };
